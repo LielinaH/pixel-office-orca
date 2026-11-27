@@ -1,5 +1,6 @@
 export type { CatalogEntryWithCategory, FurnitureCategory } from './furnitureCatalog.js';
 export { FURNITURE_CATEGORIES, getCatalogByCategory, getCatalogEntry } from './furnitureCatalog.js';
+export type { SeatFurnitureMetadata } from './layoutSerializer.js';
 export {
   createDefaultLayout,
   deserializeLayout,

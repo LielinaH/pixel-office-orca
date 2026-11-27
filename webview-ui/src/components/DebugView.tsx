@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { OfficeState } from '../office/engine/officeState.js';
 import type { ToolActivity } from '../office/types.js';
 import { transport } from '../transport/index.js';
+import { startVisibleInterval } from '../visibility.js';
 import { Button } from './ui/Button.js';
 import { PixelIcon } from './ui/PixelIcon.js';
 
@@ -74,11 +75,10 @@ export function DebugView({
 
   // Request diagnostics from extension periodically
   useEffect(() => {
-    transport.send({ type: 'requestDiagnostics' });
-    const interval = setInterval(() => {
+    const stop = startVisibleInterval(() => {
       transport.send({ type: 'requestDiagnostics' });
     }, 2000);
-    return () => clearInterval(interval);
+    return stop;
   }, []);
 
   // Listen for the diagnostics response via the transport (NOT a raw window

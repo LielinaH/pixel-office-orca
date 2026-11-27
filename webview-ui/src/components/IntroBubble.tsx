@@ -13,6 +13,7 @@ import {
 import type { ConsentChoice } from '../hooks/introTourState.js';
 import type { OfficeState } from '../office/engine/officeState.js';
 import { useUsageBridge } from '../usage/useUsageBridge.js';
+import { startVisibleAnimation } from '../visibility.js';
 import { DiscordIcon } from './ChangelogModal.js';
 import { computeIntroBubbleGeometry } from './introBubbleGeometry.js';
 import { Button } from './ui/Button.js';
@@ -170,7 +171,6 @@ export function IntroBubble({
   // uses, so the drift and the drawn bubble can never disagree. Ignored after
   // a manual pan (cancelGreeterCamera).
   useEffect(() => {
-    let rafId = 0;
     const tick = () => {
       const ch = officeState.greeter;
       const bubble = bubbleRef.current;
@@ -190,10 +190,8 @@ export function IntroBubble({
         );
       }
       setTick((n) => n + 1);
-      rafId = requestAnimationFrame(tick);
     };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return startVisibleAnimation(tick, { element: containerRef.current ?? undefined });
   }, [officeState, zoom, containerRef, panRef]);
 
   // The held install's verdict arrived (installPending fell): move on to the

@@ -11,6 +11,7 @@ import { SpriteCanvas } from '../characters/ui/SpriteCanvas.js';
 import { CHARACTER_ANIM_MS, CHARACTER_PICKER_SPRITE_SCALE } from '../constants.js';
 import { useDevicePixelRatio } from '../hooks/useDevicePixelRatio.js';
 import { useLongPress } from '../hooks/useLongPress.js';
+import { startVisibleInterval } from '../visibility.js';
 import { PixelIcon } from './ui/PixelIcon.js';
 
 /** The sheet's walk cycle, as the Characters view's stage plays it. */
@@ -21,9 +22,9 @@ function useWalkFrame(walking: boolean): number {
   const [step, setStep] = useState(0);
   useEffect(() => {
     if (!walking) return;
-    const timer = setInterval(() => setStep((s) => s + 1), CHARACTER_ANIM_MS.walk);
+    const stop = startVisibleInterval(() => setStep((s) => s + 1), CHARACTER_ANIM_MS.walk);
     return () => {
-      clearInterval(timer);
+      stop();
       setStep(0);
     };
   }, [walking]);

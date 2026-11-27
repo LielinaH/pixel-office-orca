@@ -1,0 +1,55 @@
+{
+  "workspaces": [
+    {
+      "id": "workspace-1",
+      "projectId": "project-1",
+      "project": "Pixel Office",
+      "path": "/home/private/project",
+      "hostId": "local",
+      "status": {
+        "terminalCount": 2
+      }
+    }
+  ],
+  "agents": [
+    {
+      "terminalId": "term-1",
+      "title": "user@example.com /home/private/secret",
+      "agent": "codex",
+      "state": "working",
+      "stateStartedAt": 1000,
+      "task": {
+        "title": "Wire the office"
+      },
+      "sessionId": "session-secret",
+      "prompt": "private prompt"
+    },
+    {
+      "terminalId": "term-2",
+      "title": "/home/private/secret",
+      "agent": "claude",
+      "state": "waiting",
+      "stateStartedAt": 1500
+    }
+  ],
+  "status": {
+    "workspaceId": "workspace-1",
+    "workspaceListId": "workspace-1",
+    "terminalId": "term-1",
+    "title": "user@example.com",
+    "state": "blocked",
+    "mainAgent": {
+      "stateStartedAt": 2000
+    },
+    "receivedAt": 2000
+  },
+  "tool": {
+    "workspaceId": "workspace-1",
+    "terminalId": "term-1",
+    "tool": "read_file",
+    "input": {
+      "path": "/home/private/secret"
+    },
+    "output": "user@example.com"
+  }
+}

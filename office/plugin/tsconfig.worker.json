@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.accounts.json",
+  "include": ["src/**/*.ts"],
+  "exclude": []
+}

@@ -12,7 +12,7 @@ import {
   PERMISSION_NOTE_DURATION_SEC,
   PERMISSION_VOLUME,
 } from './constants.js';
-import { isE2E } from './runtime.js';
+import { isE2E, isOrcaRuntime } from './runtime.js';
 
 let soundEnabled = true;
 let audioCtx: AudioContext | null = null;
@@ -64,6 +64,7 @@ function playNote(
 }
 
 export async function playDoneSound(): Promise<void> {
+  if (isOrcaRuntime) return;
   recordSoundForTests('done');
   if (!soundEnabled) return;
   try {
@@ -83,6 +84,7 @@ export async function playDoneSound(): Promise<void> {
 }
 
 export async function playPermissionSound(): Promise<void> {
+  if (isOrcaRuntime) return;
   recordSoundForTests('permission');
   if (!soundEnabled) return;
   try {
@@ -114,6 +116,7 @@ export async function playPermissionSound(): Promise<void> {
 
 /** Call from any user-gesture handler to ensure AudioContext is unlocked */
 export function unlockAudio(): void {
+  if (isOrcaRuntime) return;
   try {
     if (!audioCtx) {
       audioCtx = new AudioContext();

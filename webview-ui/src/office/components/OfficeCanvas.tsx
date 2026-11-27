@@ -5,21 +5,25 @@ import {
   CAMERA_FOLLOW_SNAP_THRESHOLD,
   OFFICE_CANVAS_TEST_ID,
   PAN_MARGIN_FRACTION,
+  ZOOM_DEFAULT_DPR_FACTOR,
   ZOOM_MAX,
   ZOOM_MIN,
   ZOOM_SCROLL_THRESHOLD,
 } from '../../constants.js';
 import { unlockAudio } from '../../notificationSound.js';
+import { isOrcaRuntime } from '../../runtime.js';
 import { transport } from '../../transport/index.js';
 import { furnitureAt } from '../editor/editorActions.js';
 import { buildEditorRenderState } from '../editor/editorRenderState.js';
 import type { EditorState, SelectionButton } from '../editor/editorState.js';
 import { startGameLoop } from '../engine/gameLoop.js';
+import { observeOfficeActivity } from '../engine/officeActivity.js';
 import type { OfficeState } from '../engine/officeState.js';
 import type { EditorRenderState, SelectionRenderState } from '../engine/renderer.js';
 import { renderFrame } from '../engine/renderer.js';
 import type { ButtonBounds } from '../engine/selectionButtons.js';
 import { selectionButtonAt as buttonAt } from '../engine/selectionButtons.js';
+import { FitFollower, fitView } from '../fitView.js';
 import { EditTool, TILE_SIZE } from '../types.js';
 import { computeNormalModeCursor } from './officeCanvasCursor.js';
 import { useCanvasTouchGestures } from './useCanvasTouchGestures.js';
@@ -94,6 +98,8 @@ export function OfficeCanvas({
   const isEraseDraggingRef = useRef(false);
   // Zoom scroll accumulator for trackpad pinch sensitivity
   const zoomAccumulatorRef = useRef(0);
+  // Orca: keep every room in view until the person moves the view (see fitView.ts).
+  const fitFollowerRef = useRef(new FitFollower());
   // Clamp pan so the map edge can't go past a margin inside the viewport
   const clampPan = useCallback(
     (px: number, py: number): { x: number; y: number } => {
@@ -135,6 +141,11 @@ export function OfficeCanvas({
     resizeCanvas();
 
     const loop = startGameLoop(canvas, {
+      isIdle: () =>
+        !isEditMode &&
+        officeState.characters.size === 0 &&
+        !officeState.greeter &&
+        officeState.pets.length === 0,
       update: (dt) => {
         officeState.update(dt);
       },
@@ -174,6 +185,33 @@ export function OfficeCanvas({
               x: panRef.current.x + dx * CAMERA_FOLLOW_LERP,
               y: panRef.current.y + dy * CAMERA_FOLLOW_LERP,
             };
+          }
+        }
+
+        if (isOrcaRuntime && !isEditMode && !followCh) {
+          if (officeState.greeterCameraTarget) {
+            fitFollowerRef.current.reset();
+          } else {
+            const fitLayout = officeState.getLayout();
+            const dpr = window.devicePixelRatio || 1;
+            const view = fitFollowerRef.current.next(
+              { zoom, panX: panRef.current.x, panY: panRef.current.y },
+              fitView({
+                cols: fitLayout.cols,
+                rows: fitLayout.rows,
+                tiles: fitLayout.tiles,
+                canvasWidth: w,
+                canvasHeight: h,
+                // Clear of the zoom buttons (left), agent list (right) and toolbar (bottom), in device pixels.
+                insets: { top: 16 * dpr, right: 72 * dpr, bottom: 84 * dpr, left: 60 * dpr },
+                minZoom: ZOOM_MIN,
+                maxZoom: Math.max(ZOOM_MIN, Math.round(ZOOM_DEFAULT_DPR_FACTOR * dpr)),
+              }),
+            );
+            if (view) {
+              panRef.current = { x: view.panX, y: view.panY };
+              if (view.zoom !== zoom) onZoomChange(view.zoom);
+            }
           }
         }
 
@@ -217,18 +255,22 @@ export function OfficeCanvas({
       },
     });
 
+    const stopActivity = observeOfficeActivity(canvas, loop.wake);
+
     // Resizing clears the canvas after this frame's render ran, so draw again
     // at once: a container that grows or shrinks every frame (the sidebar
     // sliding) would otherwise flash blank.
     const observer = new ResizeObserver(() => {
       resizeCanvas();
       loop.redraw();
+      loop.wake();
     });
     if (containerRef.current) {
       observer.observe(containerRef.current);
     }
 
     return () => {
+      stopActivity();
       loop.stop();
       observer.disconnect();
     };
@@ -239,6 +281,7 @@ export function OfficeCanvas({
     editorState,
     _editorTick,
     zoom,
+    onZoomChange,
     panRef,
     showAreas,
     activeAreaLabel,
@@ -446,7 +489,7 @@ export function OfficeCanvas({
 
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
-      unlockAudio();
+      if (!isOrcaRuntime) unlockAudio();
       // Middle mouse button (button 1) starts panning
       if (e.button === 1) {
         e.preventDefault();

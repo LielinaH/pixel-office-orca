@@ -224,6 +224,8 @@ export const WHATS_NEW_AUTO_CLOSE_MS = 20000;
 export const WHATS_NEW_FADE_MS = 1000;
 
 // ── Game Logic ───────────────────────────────────────────────
+export const VISIBLE_MAX_FPS = 30;
+export const NARROW_PANEL_WIDTH_PX = 860;
 export const MAX_DELTA_TIME_SEC = 0.1;
 export const WAITING_BUBBLE_DURATION_SEC = 2.0;
 export const DISMISS_BUBBLE_FAST_FADE_SEC = 0.3;
@@ -877,3 +879,74 @@ export const MUSIC_VERSION_GAP_PX = 6;
 export const VERSION_LABEL_BOTTOM_PX = 10;
 /** The update notice / changelog tooltip, this far above the label's spot. */
 export const VERSION_NOTICE_ABOVE_PX = 34;
+
+// ── Limits board (office wall, limits/) ──────────────────────
+/** Deterministic account badge colours, indexed by a hash of account id. */
+export const ACCOUNT_BADGE_COLORS = [
+  '#5ca8ff',
+  '#ff8c42',
+  '#4fd1a5',
+  '#c07bff',
+  '#ff6b8b',
+  '#ffd15c',
+  '#4dd4e6',
+  '#a6dc57',
+  '#ff7058',
+  '#7d8cff',
+  '#e884d6',
+  '#6be088',
+] as const;
+/** Usage percentage thresholds for the limits board bars. */
+export const LIMITS_BAR_WARN_PCT = 70;
+export const LIMITS_BAR_DANGER_PCT = 90;
+/** Bar fill colours by usage level. */
+export const LIMITS_BAR_COLOR_OK = '#5ec962';
+export const LIMITS_BAR_COLOR_WARN = '#f0a52a';
+export const LIMITS_BAR_COLOR_DANGER = '#e0484f';
+export const LIMITS_BAR_COLOR_UNKNOWN = '#5a5d73';
+export const LIMITS_BAR_TRACK_COLOR = '#121322';
+export const LIMITS_BAR_BORDER_COLOR = '#3a3b55';
+export const LIMITS_BAR_UNKNOWN_TEXT_COLOR = '#d8d9e8';
+/** Wall-mounted limits board frame and surface colours. */
+export const LIMITS_BOARD_FRAME_OUTER = '#2a1d17';
+export const LIMITS_BOARD_FRAME_WOOD = '#7c5638';
+export const LIMITS_BOARD_FRAME_HIGHLIGHT = '#a0724c';
+export const LIMITS_BOARD_FRAME_SHADOW = '#523623';
+export const LIMITS_BOARD_PIN_COLOR = '#d8b468';
+export const LIMITS_BOARD_SURFACE_BG = '#1a1c2c';
+export const LIMITS_BOARD_HEADER_BG = '#24263b';
+export const LIMITS_BOARD_DIVIDER_COLOR = '#343652';
+export const LIMITS_ACTIVE_MARKER_COLOR = '#ffd15c';
+/** Opacity applied to stale usage rows. */
+export const LIMITS_STALE_OPACITY = 0.45;
+/** Compact wall board and expanded overlay bar dimensions. */
+export const LIMITS_BOARD_BAR_WIDTH_PX = 36;
+export const LIMITS_BOARD_BAR_HEIGHT_PX = 10;
+export const LIMITS_OVERLAY_BAR_WIDTH_PX = 96;
+export const LIMITS_OVERLAY_BAR_HEIGHT_PX = 16;
+/** Clock refresh interval for reset countdowns on the limits board. */
+export const LIMITS_BOARD_TICK_MS = 30_000;
+/** Stacking order: wall board sits below ToolOverlay labels (41), overlay modal above all (53). */
+export const LIMITS_BOARD_Z_INDEX = 40;
+export const LIMITS_OVERLAY_Z_INDEX = 53;
+/** Wall board height & zoom-scaling constants (2-tile tall wall band = 32 world px). */
+export const LIMITS_BOARD_WALL_HEIGHT_WORLD = 2 * TILE_SIZE;
+export const LIMITS_BOARD_WALL_MARGIN_WORLD = 2;
+export const LIMITS_BOARD_DESIGN_ZOOM = 3;
+export const LIMITS_BOARD_WALL_ROWS_PER_COL = 3;
+export const LIMITS_BOARD_FALLBACK_WIDTH_PX = 212;
+export const LIMITS_BOARD_FALLBACK_HEIGHT_PX = 80;
+/** Responsive overlay modal layout metrics (handles ~320px sidebars cleanly). */
+export const LIMITS_OVERLAY_MAX_WIDTH_PX = 640;
+export const LIMITS_OVERLAY_WIDE_MIN_WIDTH_PX = 480;
+export const LIMITS_OVERLAY_MODAL_OUTER_MARGIN_X_PX = 16;
+export const LIMITS_OVERLAY_MODAL_INNER_CHROME_X_PX = 12;
+export const LIMITS_OVERLAY_TABLE_BORDER_X_PX = 4;
+export const LIMITS_OVERLAY_WIDE_PADDING_X_PX = 8;
+export const LIMITS_OVERLAY_NARROW_PADDING_X_PX = 4;
+export const LIMITS_OVERLAY_WIDE_GAP_PX = 8;
+export const LIMITS_OVERLAY_NARROW_GAP_PX = 6;
+export const LIMITS_OVERLAY_COMPACT_BAR_WIDTH_PX = 56;
+export const LIMITS_OVERLAY_MIN_BAR_WIDTH_PX = 36;
+export const LIMITS_OVERLAY_RESET_COL_WIDTH_PX = 86;
+export const LIMITS_OVERLAY_ACCOUNT_MIN_WIDTH_PX = 96;

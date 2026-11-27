@@ -9,6 +9,7 @@ import {
   USAGE_BAR_WIDTH_PX,
   USAGE_BARS_LEFT_PX,
 } from '../constants.js';
+import { startVisibleInterval } from '../visibility.js';
 import { PixelHeart } from './PixelHeart.js';
 import {
   freshnessLabel,
@@ -51,10 +52,7 @@ interface UsageBarsProps {
 /** The current time, re-read every `intervalMs`. */
 function useNow(intervalMs: number): number {
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), intervalMs);
-    return () => clearInterval(id);
-  }, [intervalMs]);
+  useEffect(() => startVisibleInterval(() => setNow(Date.now()), intervalMs), [intervalMs]);
   return now;
 }
 

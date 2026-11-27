@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { officeRadio } from '../music/musicEngine.js';
 import { useOfficeRadio } from '../music/useOfficeRadio.js';
 import { isSoundEnabled, setSoundEnabled } from '../notificationSound.js';
-import { isBrowserRuntime } from '../runtime.js';
+import { isBrowserRuntime, isOrcaRuntime } from '../runtime.js';
 import { transport } from '../transport/index.js';
 import { useUsageBridge } from '../usage/useUsageBridge.js';
 import { Button } from './ui/Button.js';
@@ -88,8 +88,8 @@ export function SettingsModal({
   return (
     <>
       <Modal isOpen={isOpen} onClose={onClose} title="Settings">
-        {/* Open Sessions Folder opens an OS file manager — impossible in the browser. */}
-        {!isBrowserRuntime && (
+        {/* Open Sessions Folder opens an OS file manager — impossible in the browser or Orca. */}
+        {!isBrowserRuntime && !isOrcaRuntime && (
           <MenuItem
             onClick={() => {
               transport.send({ type: 'openSessionsFolder' });
@@ -101,7 +101,7 @@ export function SettingsModal({
         )}
         <MenuItem
           onClick={() => {
-            if (isBrowserRuntime) {
+            if (isBrowserRuntime || isOrcaRuntime) {
               onExportLayout();
             } else {
               transport.send({ type: 'exportLayout' });
@@ -113,7 +113,7 @@ export function SettingsModal({
         </MenuItem>
         <MenuItem
           onClick={() => {
-            if (isBrowserRuntime) {
+            if (isBrowserRuntime || isOrcaRuntime) {
               // Open the native file picker; the import is applied in onChange below.
               fileInputRef.current?.click();
             } else {
@@ -124,7 +124,7 @@ export function SettingsModal({
         >
           Import Layout
         </MenuItem>
-        {isBrowserRuntime && (
+        {(isBrowserRuntime || isOrcaRuntime) && (
           <input
             ref={fileInputRef}
             type="file"
@@ -141,98 +141,104 @@ export function SettingsModal({
             }}
           />
         )}
-        {/* Browser has no native directory picker, so accept a typed absolute path. */}
-        {isBrowserRuntime ? (
-          <div className="flex items-center gap-4 py-4 px-10">
-            <input
-              type="text"
-              value={assetDirDraft}
-              placeholder="Absolute asset directory path"
-              onChange={(e) => setAssetDirDraft(e.target.value)}
-              className="flex-1 min-w-0 text-xs py-2 px-4 bg-bg border-2 border-border rounded-none text-text"
-            />
-            <Button
-              variant="default"
-              size="sm"
-              onClick={() => {
-                const path = assetDirDraft.trim();
-                if (!path) return;
-                transport.send({ type: 'addExternalAssetDirectory', path });
-                setAssetDirDraft('');
-              }}
-              className="shrink-0"
-            >
-              Add
-            </Button>
-          </div>
-        ) : (
-          <MenuItem
-            onClick={() => {
-              transport.send({ type: 'addExternalAssetDirectory' });
-              onClose();
-            }}
-          >
-            Add Asset Directory
-          </MenuItem>
-        )}
-        {externalAssetDirectories.map((dir) => (
-          <div key={dir} className="flex items-center justify-between py-4 px-10 gap-8">
-            <span
-              className="text-xs text-text-muted overflow-hidden text-ellipsis whitespace-nowrap"
-              title={dir}
-            >
-              {dir.split(/[/\\]/).pop() ?? dir}
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => transport.send({ type: 'removeExternalAssetDirectory', path: dir })}
-              className="shrink-0"
-            >
-              x
-            </Button>
-          </div>
-        ))}
-        <Checkbox
-          label="Sound Notifications"
-          checked={soundLocal}
-          onChange={() => {
-            const newVal = !isSoundEnabled();
-            setSoundEnabled(newVal);
-            setSoundLocal(newVal);
-            transport.send({ type: 'setSoundEnabled', enabled: newVal });
-          }}
-        />
-        <Checkbox
-          label="Music Player"
-          title="The office radio's player, bottom of the office"
-          checked={!radio.hidden}
-          onChange={() => officeRadio.setHidden(!radio.hidden)}
-        />
-        <Checkbox
-          label="Watch All Sessions"
-          checked={watchAllSessions}
-          onChange={onToggleWatchAllSessions}
-        />
-        <Checkbox
-          label="Instant Detection (Hooks)"
-          checked={hooksInstalled}
-          onChange={onToggleHooksEnabled}
-        />
-        {usageBridge && (
+        {!isOrcaRuntime && (
           <>
+            {/* Browser has no native directory picker, so accept a typed absolute path. */}
+            {isBrowserRuntime ? (
+              <div className="flex items-center gap-4 py-4 px-10">
+                <input
+                  type="text"
+                  value={assetDirDraft}
+                  placeholder="Absolute asset directory path"
+                  onChange={(e) => setAssetDirDraft(e.target.value)}
+                  className="flex-1 min-w-0 text-xs py-2 px-4 bg-bg border-2 border-border rounded-none text-text"
+                />
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => {
+                    const path = assetDirDraft.trim();
+                    if (!path) return;
+                    transport.send({ type: 'addExternalAssetDirectory', path });
+                    setAssetDirDraft('');
+                  }}
+                  className="shrink-0"
+                >
+                  Add
+                </Button>
+              </div>
+            ) : (
+              <MenuItem
+                onClick={() => {
+                  transport.send({ type: 'addExternalAssetDirectory' });
+                  onClose();
+                }}
+              >
+                Add Asset Directory
+              </MenuItem>
+            )}
+            {externalAssetDirectories.map((dir) => (
+              <div key={dir} className="flex items-center justify-between py-4 px-10 gap-8">
+                <span
+                  className="text-xs text-text-muted overflow-hidden text-ellipsis whitespace-nowrap"
+                  title={dir}
+                >
+                  {dir.split(/[/\\]/).pop() ?? dir}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    transport.send({ type: 'removeExternalAssetDirectory', path: dir })
+                  }
+                  className="shrink-0"
+                >
+                  x
+                </Button>
+              </div>
+            ))}
             <Checkbox
-              label="Usage Bars"
-              title={`Your ${usageBridge.providerName} plan's weekly and 5-hour usage, top-left`}
-              checked={usageBridge.installed}
+              label="Sound Notifications"
+              checked={soundLocal}
               onChange={() => {
-                if (usagePending) return;
-                if (usageBridge.installed) setUsageBars(false);
-                else setConfirmUsageBars(true);
+                const newVal = !isSoundEnabled();
+                setSoundEnabled(newVal);
+                setSoundLocal(newVal);
+                transport.send({ type: 'setSoundEnabled', enabled: newVal });
               }}
             />
-            {usageBridge.error && (
-              <div className="px-10 pb-4 text-xs text-status-error">{usageBridge.error}</div>
+            <Checkbox
+              label="Music Player"
+              title="The office radio's player, bottom of the office"
+              checked={!radio.hidden}
+              onChange={() => officeRadio.setHidden(!radio.hidden)}
+            />
+            <Checkbox
+              label="Watch All Sessions"
+              checked={watchAllSessions}
+              onChange={onToggleWatchAllSessions}
+            />
+            <Checkbox
+              label="Instant Detection (Hooks)"
+              checked={hooksInstalled}
+              onChange={onToggleHooksEnabled}
+            />
+            {usageBridge && (
+              <>
+                <Checkbox
+                  label="Usage Bars"
+                  title={`Your ${usageBridge.providerName} plan's weekly and 5-hour usage, top-left`}
+                  checked={usageBridge.installed}
+                  onChange={() => {
+                    if (usagePending) return;
+                    if (usageBridge.installed) setUsageBars(false);
+                    else setConfirmUsageBars(true);
+                  }}
+                />
+                {usageBridge.error && (
+                  <div className="px-10 pb-4 text-xs text-status-error">{usageBridge.error}</div>
+                )}
+              </>
             )}
           </>
         )}
@@ -243,7 +249,7 @@ export function SettingsModal({
         />
         {/* Headless agents are the office's only terminal-less citizens in VS Code.
           Standalone has no terminals at all, so nothing there would ever ghost. */}
-        {!isBrowserRuntime && (
+        {!isBrowserRuntime && !isOrcaRuntime && (
           <Checkbox
             label="Display Headless as Ghosts"
             checked={ghostHeadlessAgents}
@@ -253,29 +259,33 @@ export function SettingsModal({
         {showAreasAvailable && (
           <Checkbox label="Show Areas" checked={showAreas} onChange={onToggleShowAreas} />
         )}
-        {/* Permission posture, set once instead of per launch: while on, the host
-          adds the CLI's skip-permissions flag to every agent it launches. */}
-        <Checkbox
-          label={
-            <span className="flex items-center gap-4">
-              Skip Permissions
-              <PixelIcon name="warning" />
-            </span>
-          }
-          checked={bypassPermissions}
-          onChange={onToggleBypassPermissions}
-        />
-        {/* The host's own Directories in the launch drawer, named for what each
-          host contributes: VS Code its workspace folders, standalone the
-          directory the server was started from. */}
-        <Checkbox
-          label={isBrowserRuntime ? 'Show Start Directory' : 'Show Workspace Folders'}
-          checked={showHostDirectories}
-          onChange={onToggleShowHostDirectories}
-        />
+        {!isOrcaRuntime && (
+          <>
+            {/* Permission posture, set once instead of per launch: while on, the host
+              adds the CLI's skip-permissions flag to every agent it launches. */}
+            <Checkbox
+              label={
+                <span className="flex items-center gap-4">
+                  Skip Permissions
+                  <PixelIcon name="warning" />
+                </span>
+              }
+              checked={bypassPermissions}
+              onChange={onToggleBypassPermissions}
+            />
+            {/* The host's own Directories in the launch drawer, named for what each
+              host contributes: VS Code its workspace folders, standalone the
+              directory the server was started from. */}
+            <Checkbox
+              label={isBrowserRuntime ? 'Show Start Directory' : 'Show Workspace Folders'}
+              checked={showHostDirectories}
+              onChange={onToggleShowHostDirectories}
+            />
+          </>
+        )}
         <Checkbox label="Debug View" checked={isDebugMode} onChange={onToggleDebugMode} />
       </Modal>
-      {usageBridge && (
+      {!isOrcaRuntime && usageBridge && (
         <Modal
           isOpen={confirmUsageBars}
           onClose={() => setConfirmUsageBars(false)}

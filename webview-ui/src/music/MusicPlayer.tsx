@@ -13,6 +13,7 @@ import {
 } from '../constants.js';
 import { useDismiss } from '../hooks/useDismiss.js';
 import { findTouch } from '../touch/touchPrimitives.js';
+import { startVisibleAnimation } from '../visibility.js';
 import { MOODS } from './moods.js';
 import { officeRadio } from './musicEngine.js';
 import { FULL_PLAYER, playerFit } from './playerFit.js';
@@ -31,7 +32,6 @@ function Visualizer({ playing }: { playing: boolean }) {
   const barsRef = useRef<Array<HTMLDivElement | null>>([]);
   useEffect(() => {
     const bands = new Array<number>(MUSIC_VISUALIZER_BARS).fill(0);
-    let raf = 0;
     const draw = () => {
       officeRadio.readBands(bands);
       bands.forEach((level, i) => {
@@ -43,10 +43,12 @@ function Visualizer({ playing }: { playing: boolean }) {
         );
         el.style.height = `${px}px`;
       });
-      if (playing) raf = requestAnimationFrame(draw);
     };
-    draw();
-    return () => cancelAnimationFrame(raf);
+    if (!playing) {
+      draw();
+      return;
+    }
+    return startVisibleAnimation(draw, { element: barsRef.current[0]?.parentElement ?? undefined });
   }, [playing]);
   return (
     <div

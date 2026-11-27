@@ -2,7 +2,6 @@
  * The stage: the animated preview (one big figure and the four facings) over a floor,
  * and the 128x96 export sheet, whose frames open the pixel editor.
  */
-
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { Button } from '../../components/ui/Button.js';
@@ -16,6 +15,7 @@ import {
   CHARACTERS_PHONE_SCALES,
 } from '../../constants.js';
 import { useBoxSize } from '../../hooks/useBoxSize.js';
+import { startVisibleAnimation } from '../../visibility.js';
 import { SHEET_H, SHEET_W } from '../sheet.js';
 import { canBlink, editsOf } from '../slots.js';
 import {
@@ -90,14 +90,12 @@ function Preview({ anim, facing, scales }: { anim: Anim; facing: Facing; scales:
   }, [profile, anim, facing]);
 
   useEffect(() => {
-    let raf = 0;
     let tick = 0;
     let last = 0;
     let nextBlink = CHARACTER_BLINK_FIRST_MS;
     let blinkUntil = 0;
     let wasShut = false;
     const loop = (t: number) => {
-      raf = requestAnimationFrame(loop);
       const { profile: p, anim: a, facing: f } = live.current;
       if (t >= nextBlink) {
         blinkUntil = t + CHARACTER_BLINK_MS;
@@ -122,8 +120,7 @@ function Preview({ anim, facing, scales }: { anim: Anim; facing: Facing; scales:
         if (c) drawView(c, sheet, { kind: 'frame', facing: dir, frame });
       });
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    return startVisibleAnimation(loop, { element: hero.current ?? undefined });
   }, [renderer]);
 
   return (

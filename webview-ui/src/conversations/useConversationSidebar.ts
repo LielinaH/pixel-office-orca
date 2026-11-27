@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import { CONVERSATION_SIDEBAR_SHUT_KEY } from '../constants.js';
+import { CONVERSATION_SIDEBAR_SHUT_KEY, NARROW_PANEL_WIDTH_PX } from '../constants.js';
 
 export interface ConversationSidebar {
   /** Whether this office has the sidebar at all. */
@@ -19,7 +19,19 @@ export function useConversationSidebar(
   terminalAvailable: boolean,
   officeReadOnly: boolean,
 ): ConversationSidebar {
-  const [open, setOpen] = useState(() => !storedSidebarShut());
+  const [open, setOpen] = useState(
+    () => window.innerWidth >= NARROW_PANEL_WIDTH_PX && !storedSidebarShut(),
+  );
+  useEffect(() => {
+    let narrow = window.innerWidth < NARROW_PANEL_WIDTH_PX;
+    const resize = () => {
+      const next = window.innerWidth < NARROW_PANEL_WIDTH_PX;
+      if (next && !narrow) setOpen(false);
+      narrow = next;
+    };
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
   const toggle = useCallback(() => {
     const next = !open;
     storeSidebarShut(!next);

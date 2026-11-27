@@ -136,6 +136,8 @@ export interface AgentStatus {
   id: number;
   status: AgentActivityStatus;
   awaitingInput?: boolean;
+  releaseSeat?: boolean;
+  silent?: boolean;
 }
 
 export type AgentActivityStatus = 'active' | 'waiting';
@@ -207,6 +209,8 @@ export interface AgentTeamInfo {
   isTeamLead?: boolean;
   leadAgentId?: number;
   teamUsesTmux?: boolean;
+  accountId?: string;
+  accountLabel?: string;
 }
 
 export interface AgentContextUsage {

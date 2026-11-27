@@ -111,6 +111,9 @@ function browserMockAssetsPlugin(): Plugin {
 }
 
 export default defineConfig({
+  define: {
+    __ORCA_BUILD__: 'false',
+  },
   plugins: [tailwindcss(), react(), browserMockAssetsPlugin()],
   server: {
     // Dev-only: allow reaching `vite --host` from another device on a

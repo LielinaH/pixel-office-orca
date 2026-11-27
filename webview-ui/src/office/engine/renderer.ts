@@ -43,6 +43,7 @@ import {
   VOID_TILE_DASH_PATTERN,
   VOID_TILE_OUTLINE_COLOR,
 } from '../../constants.js';
+import { accountBadgeColor } from '../../limits/limitsBoardModel.js';
 import type { SelectionButton } from '../editor/editorState.js';
 import { getColorizedFloorSprite, hasFloorSprites, WALL_COLOR } from '../floorTiles.js';
 import { mapOffset } from '../projection.js';
@@ -451,13 +452,15 @@ export function renderScene(
     drawables.push({
       zY: charZY,
       draw: (c) => {
-        if (alpha === 1) {
-          c.drawImage(cached, drawX, drawY);
-          return;
-        }
         c.save();
         c.globalAlpha = alpha;
         c.drawImage(cached, drawX, drawY);
+        if (ch.accountId) {
+          c.fillStyle = BUTTON_SHADOW_COLOR;
+          c.fillRect(drawX + cached.width / 2 - 3 * zoom, drawY - 6 * zoom, 6 * zoom, 5 * zoom);
+          c.fillStyle = accountBadgeColor(ch.accountId);
+          c.fillRect(drawX + cached.width / 2 - 2 * zoom, drawY - 5 * zoom, 4 * zoom, 3 * zoom);
+        }
         c.restore();
       },
     });
@@ -917,6 +920,28 @@ export function renderFrame(
     hoveredId,
     pets ?? [],
   );
+
+  // Room signs are permanent fixtures, independent of the editor's area overlay.
+  for (const area of areas ?? []) {
+    const sign = area.roomSign;
+    if (!sign) continue;
+    const x = offsetX + sign.col * TILE_SIZE * zoom;
+    const y = offsetY + sign.row * TILE_SIZE * zoom;
+    const width = sign.width * TILE_SIZE * zoom;
+    ctx.save();
+    ctx.fillStyle = BUTTON_SHADOW_COLOR;
+    ctx.fillRect(x, y + 2 * zoom, width, 10 * zoom);
+    ctx.fillStyle = area.color;
+    ctx.fillRect(x, y + 2 * zoom, 2 * zoom, 10 * zoom);
+    ctx.font = `${6 * zoom}px monospace`;
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = BUTTON_ICON_COLOR;
+    let name = sign.name;
+    while (name.length && ctx.measureText(name).width > width - 8 * zoom) name = name.slice(0, -1);
+    if (name !== sign.name && name.length > 1) name = name.slice(0, -1) + '…';
+    ctx.fillText(name, x + 5 * zoom, y + 7 * zoom);
+    ctx.restore();
+  }
 
   // Character speech bubbles render in ToolOverlay (DOM, above the labels).
   // Pet heart bubbles (canvas overlay pass)

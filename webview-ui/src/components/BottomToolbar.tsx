@@ -3,7 +3,7 @@ import type { Directory } from '../hooks/useExtensionMessages.js';
 import { useHoverPin } from '../hooks/useHoverPin.js';
 import { popClass, usePresence } from '../hooks/usePresence.js';
 import { useRosterLaunch } from '../hooks/useRosterLaunch.js';
-import { isBrowserRuntime } from '../runtime.js';
+import { isBrowserRuntime, isOrcaRuntime } from '../runtime.js';
 import { CharacterRow } from './CharacterPicker.js';
 import { LaunchDrawer } from './LaunchDrawer.js';
 import { Button } from './ui/Button.js';
@@ -41,7 +41,78 @@ const ROW_HEIGHT = 'h-52';
  *  phone's + card, MobileAgentBar). */
 const LAUNCH_SQUARE = 'size-52 flex items-center justify-center border-2 rounded-none select-none';
 
-export function BottomToolbar({
+function OrcaBottomToolbar({
+  isEditMode,
+  onToggleEditMode,
+  isSettingsOpen,
+  onToggleSettings,
+  showSettings,
+  isCharactersOpen,
+  onOpenCharacters,
+}: Pick<
+  BottomToolbarProps,
+  | 'isEditMode'
+  | 'onToggleEditMode'
+  | 'isSettingsOpen'
+  | 'onToggleSettings'
+  | 'showSettings'
+  | 'isCharactersOpen'
+  | 'onOpenCharacters'
+>) {
+  return (
+    <div className="absolute left-10 right-10 bottom-10 z-20 flex flex-col items-start gap-4 pointer-events-none">
+      <div className="pointer-events-auto flex items-center gap-4 pixel-panel p-4">
+        <Button
+          variant={isEditMode ? 'active' : 'default'}
+          onClick={onToggleEditMode}
+          title="Edit office layout"
+          className={`${ROW_HEIGHT} press-juice`}
+          icon="layout"
+        >
+          Layout
+        </Button>
+        <Button
+          variant={isCharactersOpen ? 'active' : 'default'}
+          onClick={onOpenCharacters}
+          title="Edit characters and wardrobe"
+          className={`${ROW_HEIGHT} press-juice`}
+        >
+          Characters
+        </Button>
+        {showSettings && (
+          <Button
+            variant={isSettingsOpen ? 'active' : 'default'}
+            onClick={onToggleSettings}
+            title="Settings"
+            className={`${ROW_HEIGHT} press-juice`}
+            icon="settings"
+          >
+            Settings
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function BottomToolbar(props: BottomToolbarProps) {
+  if (isOrcaRuntime) {
+    return (
+      <OrcaBottomToolbar
+        isEditMode={props.isEditMode}
+        onToggleEditMode={props.onToggleEditMode}
+        isSettingsOpen={props.isSettingsOpen}
+        onToggleSettings={props.onToggleSettings}
+        showSettings={props.showSettings}
+        isCharactersOpen={props.isCharactersOpen}
+        onOpenCharacters={props.onOpenCharacters}
+      />
+    );
+  }
+  return <DefaultBottomToolbar {...props} />;
+}
+
+function DefaultBottomToolbar({
   isEditMode,
   onToggleEditMode,
   isSettingsOpen,

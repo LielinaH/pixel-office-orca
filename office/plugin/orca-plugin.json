@@ -1,0 +1,47 @@
+{
+  "manifestVersion": 2,
+  "id": "pixel-office",
+  "publisher": "lielinah",
+  "name": "Pixel Office",
+  "description": "A pixel-art office where every Orca agent is a character and every project gets a room, with account badges and a usage limits board.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": "https://github.com/LielinaH/pixel-office-orca",
+  "engines": {
+    "orca": ">=1.4.259"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:read"
+    }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "pixel-office",
+        "title": "Pixel Office",
+        "icon": "puzzle",
+        "entry": "panel/index.html"
+      }
+    ],
+    "events": [
+      {
+        "on": "agent.status.changed"
+      }
+    ],
+    "hooks": [
+      {
+        "event": "agent.tool.after"
+      }
+    ]
+  }
+}

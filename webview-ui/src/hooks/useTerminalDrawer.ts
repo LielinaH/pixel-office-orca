@@ -2,7 +2,7 @@ import type { MouseEvent as ReactMouseEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { AgentActivity, AgentAppearance, TabStatus } from '../components/AgentCard.js';
-import { TERMINAL_DRAWER_DEFAULT_WIDTH_PX } from '../constants.js';
+import { NARROW_PANEL_WIDTH_PX, TERMINAL_DRAWER_DEFAULT_WIDTH_PX } from '../constants.js';
 import type { OfficeState } from '../office/engine/officeState.js';
 import type { ToolActivity } from '../office/types.js';
 import type { TerminalConnectionStatus } from '../terminal/terminalClient.js';
@@ -92,7 +92,13 @@ export function useTerminalDrawer({
   const [preferredWidthPx, setPreferredWidthPx] = useState(TERMINAL_DRAWER_DEFAULT_WIDTH_PX);
   const [viewportPx, setViewportPx] = useState(() => window.innerWidth);
   useEffect(() => {
-    const onResize = () => setViewportPx(window.innerWidth);
+    let narrow = window.innerWidth < NARROW_PANEL_WIDTH_PX;
+    const onResize = () => {
+      const next = window.innerWidth < NARROW_PANEL_WIDTH_PX;
+      if (next && !narrow) setIsOpen(false);
+      narrow = next;
+      setViewportPx(window.innerWidth);
+    };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -116,7 +122,11 @@ export function useTerminalDrawer({
     if (added.length === 0) return;
     const newest = added[added.length - 1];
     setActiveAgentId(newest);
-    setIsOpen(true);
+    if (
+      window.innerWidth >= NARROW_PANEL_WIDTH_PX ||
+      answersLaunch(launchArmedAtRef.current, Date.now())
+    )
+      setIsOpen(true);
     setLastOpened((prev) => ({ agentId: newest, seq: (prev?.seq ?? 0) + 1 }));
     if (answersLaunch(launchArmedAtRef.current, Date.now())) {
       setLastLaunched((prev) => ({ agentId: newest, seq: (prev?.seq ?? 0) + 1 }));

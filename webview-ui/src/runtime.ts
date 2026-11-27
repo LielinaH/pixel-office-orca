@@ -7,13 +7,23 @@
  */
 
 declare function acquireVsCodeApi(): unknown;
+declare const __ORCA_BUILD__: boolean | undefined;
 
-type Runtime = 'vscode' | 'browser';
+type Runtime = 'vscode' | 'browser' | 'orca';
 // Future: 'cursor' | 'windsurf' | 'electron' | etc.
 
-const runtime: Runtime = typeof acquireVsCodeApi !== 'undefined' ? 'vscode' : 'browser';
+const orcaBuild = typeof __ORCA_BUILD__ === 'boolean' ? __ORCA_BUILD__ : false;
+
+const runtime: Runtime = orcaBuild
+  ? 'orca'
+  : typeof window !== 'undefined' && 'orca' in window && window.orca != null
+    ? 'orca'
+    : typeof acquireVsCodeApi !== 'undefined'
+      ? 'vscode'
+      : 'browser';
 
 export const isBrowserRuntime = runtime === 'browser';
+export const isOrcaRuntime = runtime === 'orca';
 
 /**
  * True only under the Playwright e2e harness, which sets `__PIXEL_AGENTS_E2E`

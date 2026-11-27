@@ -6,6 +6,7 @@ import {
   CONVERSATIONS_REFRESH_INTERVAL_MS,
 } from '../constants.js';
 import { transport } from '../transport/index.js';
+import { observeVisibility, startVisibleInterval } from '../visibility.js';
 
 /** Messages after which the list may have changed: an agent arrived (its
  *  conversation leaves the list), left (it joins), a reconnect resynced, an
@@ -47,7 +48,16 @@ export function useConversations(
   useEffect(() => {
     if (!open) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let visible = false;
+    const unobserve = observeVisibility((next) => {
+      visible = next;
+      if (!visible) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+    });
     const request = () => {
+      if (!visible) return;
       const entries = Object.entries(limitsRef.current);
       transport.send({
         type: 'requestConversations',
@@ -59,16 +69,16 @@ export function useConversations(
     const unsubscribe = transport.onMessage((msg) => {
       if (msg.type === 'conversationsLoaded') {
         setList({ directories: msg.directories, receivedAt: Date.now() });
-      } else if (REFRESH_ON.has(msg.type)) {
+      } else if (visible && REFRESH_ON.has(msg.type)) {
         clearTimeout(timer);
         timer = setTimeout(request, CONVERSATIONS_REFRESH_DEBOUNCE_MS);
       }
     });
-    request();
-    const every = setInterval(request, CONVERSATIONS_REFRESH_INTERVAL_MS);
+    const stop = startVisibleInterval(request, CONVERSATIONS_REFRESH_INTERVAL_MS);
     return () => {
       clearTimeout(timer);
-      clearInterval(every);
+      stop();
+      unobserve();
       unsubscribe();
     };
   }, [open, limitsKey]);

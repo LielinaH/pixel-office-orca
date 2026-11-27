@@ -19,6 +19,8 @@ import {
   MUSIC_VISUALIZER_HIGH_HZ,
   MUSIC_VISUALIZER_LOW_HZ,
 } from '../constants.js';
+import { isOrcaRuntime } from '../runtime.js';
+import { observeVisibility } from '../visibility.js';
 import {
   makeSong,
   type NoiseEvent,
@@ -96,6 +98,7 @@ class OfficeRadio {
   private step = 0;
   private nextTime = 0;
   private playing = false;
+  private visible = true;
   /** When each scheduled tune starts, so the UI shows the one on the speakers. */
   private timeline: Array<{ t: number; song: Song; step: number }> = [];
 
@@ -110,6 +113,20 @@ class OfficeRadio {
     this.current = this.makeNext(null);
     this.queued = this.makeNext(this.current);
     this.snapshot = this.buildState(this.current, 0);
+    // Standalone users can keep listening with the tab in the background.
+    // The embedded Orca office suspends its audio and clocks with its panel.
+    if (isOrcaRuntime)
+      observeVisibility((visible) => {
+        this.visible = visible;
+        if (!this.playing || !this.ac) return;
+        if (visible) {
+          void this.ac.resume();
+          this.startClock();
+        } else {
+          this.stopClock();
+          void this.ac.suspend();
+        }
+      });
     // A page the browser brings back from its cache (back/forward, an app
     // reopened on a phone) keeps this instance: give it a new tune too, like a reload.
     window.addEventListener('pageshow', (e) => {
@@ -133,7 +150,7 @@ class OfficeRadio {
       this.stopClock();
       await ac.suspend();
     } else {
-      await ac.resume();
+      if (this.visible) await ac.resume();
       this.playing = true;
       if (this.nextTime < ac.currentTime) this.nextTime = ac.currentTime + 0.05;
       this.schedule();
@@ -421,7 +438,7 @@ class OfficeRadio {
 
   private schedule = (): void => {
     const ac = this.ac;
-    if (!ac || !this.playing) return;
+    if (!ac || !this.playing || !this.visible) return;
     const ahead = document.hidden ? MUSIC_LOOKAHEAD_HIDDEN_SEC : MUSIC_LOOKAHEAD_SEC;
     while (this.nextTime < ac.currentTime + ahead) {
       const song = this.current;
@@ -445,6 +462,7 @@ class OfficeRadio {
 
   /** A worker clock keeps time in background tabs, where page timers get throttled. */
   private startClock(): void {
+    if (!this.visible) return;
     if (!this.worker && !this.intervalId) {
       try {
         const src = `let id=null;onmessage=e=>{if(e.data==='go'){if(!id)id=setInterval(()=>postMessage(0),${MUSIC_TICK_MS})}else{clearInterval(id);id=null}}`;
@@ -453,7 +471,7 @@ class OfficeRadio {
         w.onerror = () => {
           w.terminate();
           this.worker = null;
-          if (this.playing && !this.intervalId)
+          if (this.playing && this.visible && !this.intervalId)
             this.intervalId = setInterval(this.schedule, MUSIC_TICK_MS);
         };
         this.worker = w;

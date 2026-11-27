@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "result": {
+    "terminals": [
+      { "handle": "term-codex", "ptyId": "worktree-demo@@pane-a", "agentIdentity": "codex", "executionHostId": "local" },
+      { "handle": "term-claude", "ptyId": "worktree-demo@@pane-b", "agentIdentity": "claude", "executionHostId": "local" },
+      { "handle": "term-agy", "ptyId": "worktree-demo@@pane-c", "agentIdentity": "antigravity", "executionHostId": "local" },
+      { "handle": "term-shell", "agentIdentity": null }
+    ]
+  }
+}

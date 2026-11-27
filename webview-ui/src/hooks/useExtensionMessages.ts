@@ -27,9 +27,10 @@ import {
 } from '../office/toolUtils.js';
 import type { OfficeLayout, ToolActivity } from '../office/types.js';
 import { setWallSprites } from '../office/wallTiles.js';
-import { isBrowserRuntime, isE2E } from '../runtime.js';
+import { isBrowserRuntime, isE2E, isOrcaRuntime } from '../runtime.js';
 import { transport } from '../transport/index.js';
 import { onReconnect } from '../transport/onReconnect.js';
+import { applyOrcaRoomMessage } from '../transport/orcaAgents.js';
 import { handleUsageMessage } from '../usage/usageStore.js';
 
 /**
@@ -485,6 +486,7 @@ export function useExtensionMessages(
         // Depending on layoutLoaded always arriving last stranded restored agents
         // on surfaces that send layout first (issue #334).
         if (
+          !applyOrcaRoomMessage(os, msg, layoutReadyRef.current && Boolean(isEditDirty?.())) &&
           reconcileExistingAgents(
             os,
             incoming,
@@ -629,9 +631,10 @@ export function useExtensionMessages(
           return { ...prev, [id]: status };
         });
         os.setAgentActive(id, status === 'active');
-        if (status === 'waiting') {
+        if (msg.releaseSeat === true) os.releaseAgentSeat(id);
+        if (status === 'waiting' && msg.silent !== true) {
           os.showWaitingBubble(id, msg.awaitingInput === true);
-          playDoneSound();
+          if (!isOrcaRuntime) playDoneSound();
         }
       } else if (msg.type === 'agentToolPermission') {
         const id = msg.id as number;
@@ -644,7 +647,7 @@ export function useExtensionMessages(
           };
         });
         os.showPermissionBubble(id);
-        playPermissionSound();
+        if (!isOrcaRuntime) playPermissionSound();
       } else if (msg.type === 'subagentToolPermission') {
         const id = msg.id as number;
         const parentToolId = msg.parentToolId as string;
@@ -901,6 +904,11 @@ export function useExtensionMessages(
           msg.leadAgentId as number | undefined,
           msg.teamUsesTmux as boolean | undefined,
         );
+        const character = os.characters.get(id);
+        if (character) {
+          character.accountId = msg.accountId as string | undefined;
+          character.accountLabel = msg.accountLabel as string | undefined;
+        }
       } else if (msg.type === 'agentContextUsage') {
         const id = msg.id as number;
         os.setAgentContext(id, msg.contextTokens as number, msg.maxContextTokens as number);

@@ -47,7 +47,7 @@ import { anchorTile, closestFreeSeat } from './seatPlacement.js';
 /** Whether a character sits in a chair: helpers stand by their lead, and a
  *  departing character is leaving. */
 function takesSeat(ch: Character): boolean {
-  return !ch.isSubagent && ch.matrixEffect !== 'despawn';
+  return !ch.isSubagent && !ch.deskReleased && ch.matrixEffect !== 'despawn';
 }
 
 type Tile = { col: number; row: number };
@@ -74,6 +74,10 @@ function ringsAround(home: Tile): (tile: Tile) => number {
 
 export class OfficeState {
   layout: OfficeLayout;
+  private _layoutVersion = 0;
+  get layoutVersion(): number {
+    return this._layoutVersion;
+  }
   tileMap: TileTypeVal[][];
   seats: Map<string, Seat>;
   /** Seat uid → the uid of the PC that seat works at (workstations.ts). */
@@ -168,6 +172,7 @@ export class OfficeState {
   /** Rebuild all derived state from a new layout. Reassigns existing characters.
    *  @param shift Optional pixel shift to apply when grid expands left/up */
   rebuildFromLayout(layout: OfficeLayout, shift?: { col: number; row: number }): void {
+    this._layoutVersion++;
     this.layout = layout;
     this.tileMap = layoutToTileMap(layout);
     this.seats = layoutToSeats(layout.furniture);
@@ -751,6 +756,31 @@ export class OfficeState {
     }
   }
 
+  /** Give finished agents a free floor destination inside their own project. */
+  setAgentLounge(id: number, areaLabel?: string): void {
+    const ch = this.characters.get(id);
+    if (!ch) return;
+    if (!areaLabel) {
+      ch.loungeAreaLabel = undefined;
+      return;
+    }
+    const changed = ch.loungeAreaLabel !== areaLabel;
+    ch.loungeAreaLabel = areaLabel;
+    const layout = this.getLayout();
+    const tiles = this.walkableTiles.filter(
+      (t) => layout.areaTiles?.[t.row * layout.cols + t.col] === areaLabel,
+    );
+    if (!tiles.length) return;
+    if (changed) this.releaseAgentSeat(id);
+    const atHome = tiles.some((t) => t.col === ch.tileCol && t.row === ch.tileRow);
+    const end = ch.path.at(-1);
+    if (!atHome && (!end || !tiles.some((t) => t.col === end.col && t.row === end.row))) {
+      const taken = this.takenTiles({ except: id, destinations: true });
+      const target = tiles.find((t) => !taken.has(`${t.col},${t.row}`)) ?? tiles[0];
+      this.walkToTile(id, target.col, target.row);
+    }
+  }
+
   /** Walk an agent to an arbitrary walkable tile (right-click command) */
   walkToTile(agentId: number, col: number, row: number): boolean {
     const ch = this.characters.get(agentId);
@@ -911,6 +941,7 @@ export class OfficeState {
     if (ch) {
       const turnEnded = !active && ch.isActive;
       ch.isActive = active;
+      if (active) ch.deskReleased = false;
       // Only a turn that just ended stands the agent up: one already at rest
       // (restored, or told again on a reconnect) keeps resting.
       if (turnEnded) {
@@ -922,6 +953,21 @@ export class OfficeState {
       }
       this.rebuildFurnitureInstances();
     }
+  }
+
+  /** A finished session remains in the office but gives its desk to active agents. */
+  releaseAgentSeat(id: number): void {
+    const ch = this.characters.get(id);
+    if (!ch) return;
+    ch.deskReleased = true;
+    if (ch.seatId) {
+      const seat = this.seats.get(ch.seatId);
+      if (seat) seat.assigned = false;
+      ch.seatId = null;
+    }
+    ch.seatTimer = 0;
+    ch.path = [];
+    ch.moveProgress = 0;
   }
 
   /** Start an agent at rest: not working, and seated for a usual rest when it has a chair
@@ -1235,7 +1281,20 @@ export class OfficeState {
       } else {
         // Temporarily unblock own seat so character can pathfind to it
         this.withOwnSeatUnblocked(ch, () =>
-          updateCharacter(ch, dt, this.walkableTiles, this.seats, this.tileMap, this.blockedTiles),
+          updateCharacter(
+            ch,
+            dt,
+            ch.loungeAreaLabel
+              ? this.walkableTiles.filter(
+                  (t) =>
+                    this.layout.areaTiles?.[t.row * this.layout.cols + t.col] ===
+                    ch.loungeAreaLabel,
+                )
+              : this.walkableTiles,
+            this.seats,
+            this.tileMap,
+            this.blockedTiles,
+          ),
         );
       }
 

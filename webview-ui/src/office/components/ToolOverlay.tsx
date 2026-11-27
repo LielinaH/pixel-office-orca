@@ -19,6 +19,8 @@ import {
   TOOL_OVERLAY_VERTICAL_OFFSET,
 } from '../../constants.js';
 import type { SubagentCharacter } from '../../hooks/useExtensionMessages.js';
+import { accountBadgeColor } from '../../limits/limitsBoardModel.js';
+import { startVisibleAnimation } from '../../visibility.js';
 import { ContextBar } from '../ContextBar.js';
 import { contextLeft } from '../contextGauge.js';
 import type { OfficeState } from '../engine/officeState.js';
@@ -114,14 +116,15 @@ export function ToolOverlay({
 }: ToolOverlayProps) {
   const [, setTick] = useState(0);
   useEffect(() => {
-    let rafId = 0;
     const tick = () => {
       setTick((n) => n + 1);
-      rafId = requestAnimationFrame(tick);
     };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
+    return startVisibleAnimation(tick, {
+      element: containerRef.current ?? undefined,
+      idle: () =>
+        officeState.characters.size === 0 && !officeState.greeter && officeState.pets.length === 0,
+    });
+  }, [officeState, containerRef]);
 
   const el = containerRef.current;
   if (!el) return null;
@@ -191,6 +194,34 @@ export function ToolOverlay({
               }}
             >
               <OverlayBubble cached={cachedBubble} dpr={dpr} />
+            </div>
+          );
+        }
+
+        // Orca uses explicit question/blocked markers while keeping the same core bubble states.
+        if (
+          ch.accountLabel &&
+          (ch.bubbleType === 'permission' ||
+            (ch.bubbleType === 'waiting' && ch.waitingAwaitingInput))
+        ) {
+          const marker = ch.bubbleType === 'permission' ? '!' : '?';
+          bubbleTop = project.toScreenY(ch.y - BUBBLE_VERTICAL_OFFSET_PX) - 24;
+          bubbleNode = (
+            <div
+              className="absolute -translate-x-1/2 pointer-events-none pixel-panel text-center"
+              aria-label={marker === '!' ? 'Blocked' : 'Waiting for input'}
+              style={{
+                left: project.toScreenX(ch.x),
+                top: bubbleTop,
+                width: 24,
+                height: 24,
+                fontSize: 20,
+                lineHeight: '24px',
+                color: 'var(--color-status-permission)',
+                zIndex: OVERLAY_BUBBLE_Z_INDEX,
+              }}
+            >
+              {marker}
             </div>
           );
         }
@@ -315,6 +346,20 @@ export function ToolOverlay({
                   />
                 )}
                 <div className="flex flex-col gap-0 overflow-hidden">
+                  {ch.accountLabel && (
+                    <span
+                      className="text-2xs flex items-center gap-5"
+                      data-testid="agent-account-badge"
+                    >
+                      <span
+                        className="w-6 h-6 rounded-full shrink-0"
+                        style={{
+                          background: accountBadgeColor(ch.accountId ?? ch.accountLabel),
+                        }}
+                      />
+                      {ch.accountLabel}
+                    </span>
+                  )}
                   {teamRoleLabel && (
                     <span
                       className="overflow-hidden text-ellipsis block leading-none"

@@ -4,7 +4,7 @@ import {
   type CharacterProfile,
   MAX_CHARACTER_PROFILES,
 } from '../../../../core/src/characterProfiles.js';
-import { isBrowserRuntime } from '../../runtime.js';
+import { isBrowserRuntime, isOrcaRuntime } from '../../runtime.js';
 import { castStore } from '../castStore.js';
 import {
   fileBaseName,
@@ -34,9 +34,9 @@ export const useCastActions = (): CastActions => castActions(useStudio());
 
 export function castActions(studio: Studio): CastActions {
   const { renderer, cast, profile, setTab, status } = studio;
-  // the browser downloads at once; VS Code shows its own save dialog and notice
+  // the browser/Orca download or save at once; VS Code shows its own save dialog and notice
   const saved = (filename: string) => {
-    if (isBrowserRuntime) status(`Saved ${filename}.`, 'ok');
+    if (isBrowserRuntime || isOrcaRuntime) status(`Saved ${filename}.`, 'ok');
   };
   const full = `The roster holds at most ${MAX_CHARACTER_PROFILES} characters.`;
   /** Add to the cast; false (and says so) when the roster is full. */

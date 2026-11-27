@@ -1,0 +1,547 @@
+{
+ "id": "acct-1",
+ "ok": true,
+ "result": {
+  "opencode": {
+   "accounts": [],
+   "activeAccountId": null
+  },
+  "devin": {
+   "accounts": [],
+   "activeAccountId": null
+  },
+  "claude": {
+   "accounts": [
+    {
+     "id": "acct-2",
+     "email": "user@example.com",
+     "managedAuthRuntime": "host",
+     "wslDistro": null,
+     "authMethod": "subscription-oauth",
+     "organizationUuid": "redacted",
+     "organizationName": "redacted",
+     "createdAt": 1789739708227,
+     "updatedAt": 1794989495141,
+     "lastAuthenticatedAt": 1794989495141,
+     "home": "C:\\Users\\someone\\AppData\\Roaming\\orca\\claude-profiles\\acct-2\\home"
+    }
+   ],
+   "activeAccountId": null,
+   "activeAccountIdsByRuntime": {
+    "host": null,
+    "wsl": {}
+   },
+   "systemDefaultHome": "C:\\Users\\someone\\.claude"
+  },
+  "codex": {
+   "accounts": [
+    {
+     "id": "acct-4",
+     "email": "user@example.com",
+     "managedHomeRuntime": "host",
+     "wslDistro": null,
+     "providerAccountId": "acct-5",
+     "workspaceLabel": "Personal (Plus)",
+     "workspaceAccountId": "acct-5",
+     "createdAt": 1789740542805,
+     "updatedAt": 1789740542805,
+     "lastAuthenticatedAt": 1789740542805
+    },
+    {
+     "id": "acct-6",
+     "email": "user@example.com",
+     "managedHomeRuntime": "host",
+     "wslDistro": null,
+     "providerAccountId": "acct-7",
+     "workspaceLabel": "Personal (Plus)",
+     "workspaceAccountId": "acct-7",
+     "createdAt": 1789740296686,
+     "updatedAt": 1789740296686,
+     "lastAuthenticatedAt": 1789740296686
+    }
+   ],
+   "activeAccountId": "acct-6",
+   "activeAccountIdsByRuntime": {
+    "host": "acct-6",
+    "wsl": {}
+   },
+   "systemDefault": {
+    "hasAuth": true,
+    "authKind": "oauth",
+    "email": "user@example.com",
+    "providerAccountId": "acct-7",
+    "workspaceLabel": "Personal (Plus)"
+   }
+  },
+  "rateLimits": {
+   "claude": {
+    "provider": "claude",
+    "session": null,
+    "weekly": null,
+    "updatedAt": 1795773959924,
+    "error": "No subscription plan \u00e2\u20ac\u201d API key billing",
+    "status": "unavailable",
+    "usageMetadata": {
+     "credentialSource": "credentials-file",
+     "authProvenance": "system",
+     "failureKind": "missing-credentials",
+     "attemptedSources": []
+    }
+   },
+   "codex": {
+    "provider": "codex",
+    "session": {
+     "usedPercent": 0,
+     "windowMinutes": 300,
+     "resetsAt": 1795791591000,
+     "resetDescription": "5:59 PM"
+    },
+    "weekly": {
+     "usedPercent": 8,
+     "windowMinutes": 10080,
+     "resetsAt": 1796274676000,
+     "resetDescription": "Thu 8:11 AM"
+    },
+    "monthly": null,
+    "rateLimitResetCredits": {
+     "availableCount": 2,
+     "nextExpiresAt": 1797106992000,
+     "credits": [
+      {
+       "status": "available",
+       "expiresAt": 1797106992000,
+       "grantedAt": 1794514992000
+      },
+      {
+       "status": "available",
+       "expiresAt": 1798257525000,
+       "grantedAt": 1795665525000
+      }
+     ]
+    },
+    "planType": "plus",
+    "updatedAt": 1795773962399,
+    "error": null,
+    "status": "ok",
+    "usageMetadata": {
+     "readingAccount": {
+      "accountId": "acct-6",
+      "runtime": "host",
+      "wslDistro": null
+     }
+    }
+   },
+   "opencodeGo": {
+    "provider": "opencode-go",
+    "session": null,
+    "weekly": null,
+    "monthly": null,
+    "updatedAt": 1795773961020,
+    "error": "No OpenCode Go API key or session cookie configured",
+    "status": "unavailable",
+    "usageMetadata": {
+     "failureKind": "missing-credentials"
+    }
+   },
+   "kimi": {
+    "provider": "kimi",
+    "session": null,
+    "weekly": null,
+    "updatedAt": 1795773959908,
+    "error": "Not signed in to Kimi Code",
+    "status": "unavailable"
+   },
+   "antigravity": {
+    "provider": "antigravity",
+    "session": {
+     "usedPercent": 7,
+     "windowMinutes": 300,
+     "resetsAt": 1795779723000,
+     "resetDescription": null
+    },
+    "weekly": {
+     "usedPercent": 100,
+     "windowMinutes": 10080,
+     "resetsAt": 1796165823000,
+     "resetDescription": null
+    },
+    "buckets": [
+     {
+      "name": "redacted",
+      "group": "Gemini Models",
+      "windowName": "Weekly Limit Remaining",
+      "usedPercent": 2,
+      "windowMinutes": 10080,
+      "resetsAt": 1796366523000,
+      "resetDescription": null
+     },
+     {
+      "name": "redacted",
+      "group": "Gemini Models",
+      "windowName": "Five Hour Limit Remaining",
+      "usedPercent": 7,
+      "windowMinutes": 300,
+      "resetsAt": 1795779723000,
+      "resetDescription": null
+     },
+     {
+      "name": "redacted",
+      "group": "Claude and GPT models",
+      "windowName": "Weekly Limit Remaining",
+      "usedPercent": 100,
+      "windowMinutes": 10080,
+      "resetsAt": 1796165823000,
+      "resetDescription": null
+     }
+    ],
+    "updatedAt": 1795773968414,
+    "error": null,
+    "status": "ok",
+    "usageMetadata": {
+     "source": "cli",
+     "attemptedSources": [
+      "cli"
+     ],
+     "lastSuccessfulSource": "cli",
+     "credentialSource": "antigravity-cli",
+     "authProvenance": "host",
+     "account": {
+      "id": "acct-8",
+      "email": "user@example.com"
+     }
+    }
+   },
+   "minimax": {
+    "provider": "minimax",
+    "session": null,
+    "weekly": null,
+    "updatedAt": 1795773959873,
+    "error": "MiniMax session cookie not configured",
+    "status": "unavailable",
+    "usageMetadata": {
+     "failureKind": "missing-credentials",
+     "source": "web"
+    }
+   },
+   "grok": {
+    "provider": "grok",
+    "session": null,
+    "weekly": null,
+    "updatedAt": 1795773959872,
+    "error": "Not signed in to Grok \u00e2\u20ac\u201d run grok login",
+    "status": "unavailable"
+   },
+   "cursor": {
+    "provider": "cursor",
+    "session": null,
+    "weekly": null,
+    "updatedAt": 1795773960019,
+    "error": "No Cursor sign-in on this computer \u00e2\u20ac\u201d sign in with Cursor IDE or `cursor-agent login`",
+    "status": "unavailable",
+    "usageMetadata": {
+     "failureKind": "missing-credentials"
+    }
+   },
+   "zcode": {
+    "provider": "zcode",
+    "session": null,
+    "weekly": null,
+    "monthly": null,
+    "updatedAt": 1795773959871,
+    "error": "ZCode Coding Plan credentials are not configured",
+    "status": "unavailable",
+    "usageMetadata": {
+     "source": "web",
+     "failureKind": "missing-credentials"
+    }
+   },
+   "muse": {
+    "provider": "muse",
+    "session": null,
+    "weekly": null,
+    "updatedAt": 1795773960885,
+    "error": "Muse usage is unavailable. The Muse CLI (`muse`) was not found on this machine.",
+    "status": "unavailable",
+    "usageMetadata": {
+     "source": "cli",
+     "attemptedSources": [
+      "cli"
+     ],
+     "failureKind": "cli-unavailable"
+    }
+   },
+   "minimaxCookieConfigured": false,
+   "minimaxApiKeyConfigured": false,
+   "zcodePlanApiKeyConfigured": false,
+   "opencodeGoApiKeyConfigured": false,
+   "grokAuthConfigured": false,
+   "cursorAuthConfigured": false,
+   "claudeTarget": {
+    "runtime": "host",
+    "wslDistro": null
+   },
+   "codexTarget": {
+    "runtime": "host",
+    "wslDistro": null
+   },
+   "inactiveClaudeAccounts": [
+    {
+     "accountId": "acct-2",
+     "rateLimits": {
+      "provider": "claude",
+      "session": null,
+      "weekly": null,
+      "updatedAt": 1795774145726,
+      "error": "Claude usage updates the next time Claude runs.",
+      "status": "error",
+      "usageMetadata": {
+       "credentialSource": "credentials-file",
+       "authProvenance": "profile:acct-2",
+       "failureKind": "stale-token",
+       "attemptedSources": [
+        "oauth"
+       ]
+      }
+     },
+     "updatedAt": 1795774145726,
+     "isFetching": false
+    }
+   ],
+   "inactiveCodexAccounts": [
+    {
+     "accountId": "acct-4",
+     "rateLimits": {
+      "provider": "codex",
+      "session": {
+       "usedPercent": 0,
+       "windowMinutes": 300,
+       "resetsAt": 1795792147000,
+       "resetDescription": "6:09 PM"
+      },
+      "weekly": {
+       "usedPercent": 91,
+       "windowMinutes": 10080,
+       "resetsAt": 1796025256000,
+       "resetDescription": "Mon 10:54 AM"
+      },
+      "monthly": null,
+      "rateLimitResetCredits": {
+       "availableCount": 2,
+       "nextExpiresAt": 1797100885000,
+       "credits": [
+        {
+         "status": "available",
+         "expiresAt": 1797100885000,
+         "grantedAt": 1794508885000
+        },
+        {
+         "status": "available",
+         "expiresAt": 1798260188000,
+         "grantedAt": 1795668188000
+        }
+       ]
+      },
+      "planType": "plus",
+      "updatedAt": 1795774148498,
+      "error": null,
+      "status": "ok",
+      "usageMetadata": {
+       "readingAccount": {
+        "accountId": "acct-4",
+        "runtime": "host",
+        "wslDistro": null
+       }
+      }
+     },
+     "updatedAt": 1795774148498,
+     "isFetching": false
+    },
+    {
+     "accountId": "codex-system-default",
+     "rateLimits": {
+      "provider": "codex",
+      "session": {
+       "usedPercent": 3,
+       "windowMinutes": 300,
+       "resetsAt": 1795791591000,
+       "resetDescription": "5:59 PM"
+      },
+      "weekly": {
+       "usedPercent": 9,
+       "windowMinutes": 10080,
+       "resetsAt": 1796274676000,
+       "resetDescription": "Thu 8:11 AM"
+      },
+      "monthly": null,
+      "planType": "plus",
+      "rateLimitResetCredits": {
+       "availableCount": 2,
+       "totalEarnedCount": 0,
+       "nextExpiresAt": 1797106992875,
+       "credits": [
+        {
+         "status": "available",
+         "expiresAt": 1797106992875,
+         "grantedAt": 1794514992875
+        },
+        {
+         "status": "available",
+         "expiresAt": 1798257525940,
+         "grantedAt": 1795665525940
+        }
+       ]
+      },
+      "updatedAt": 1795774146574,
+      "error": null,
+      "status": "ok",
+      "usageMetadata": {}
+     },
+     "updatedAt": 1795774146574,
+     "isFetching": false
+    }
+   ],
+   "antigravityAccounts": [
+    {
+     "accountId": "acct-8",
+     "email": "user@example.com",
+     "active": true,
+     "rateLimits": {
+      "provider": "antigravity",
+      "session": {
+       "usedPercent": 7,
+       "windowMinutes": 300,
+       "resetsAt": 1795779723000,
+       "resetDescription": null
+      },
+      "weekly": {
+       "usedPercent": 100,
+       "windowMinutes": 10080,
+       "resetsAt": 1796165823000,
+       "resetDescription": null
+      },
+      "buckets": [
+       {
+        "name": "redacted",
+        "group": "Gemini Models",
+        "windowName": "Weekly Limit Remaining",
+        "usedPercent": 2,
+        "windowMinutes": 10080,
+        "resetsAt": 1796366523000,
+        "resetDescription": null
+       },
+       {
+        "name": "redacted",
+        "group": "Gemini Models",
+        "windowName": "Five Hour Limit Remaining",
+        "usedPercent": 7,
+        "windowMinutes": 300,
+        "resetsAt": 1795779723000,
+        "resetDescription": null
+       },
+       {
+        "name": "redacted",
+        "group": "Claude and GPT models",
+        "windowName": "Weekly Limit Remaining",
+        "usedPercent": 100,
+        "windowMinutes": 10080,
+        "resetsAt": 1796165823000,
+        "resetDescription": null
+       }
+      ],
+      "updatedAt": 1795773968414,
+      "error": null,
+      "status": "ok",
+      "usageMetadata": {
+       "source": "cli",
+       "attemptedSources": [
+        "cli"
+       ],
+       "lastSuccessfulSource": "cli",
+       "credentialSource": "antigravity-cli",
+       "authProvenance": "host"
+      }
+     }
+    }
+   ]
+  },
+  "antigravity": {
+   "accounts": [
+    {
+     "id": "acct-8",
+     "email": "user@example.com",
+     "subject": "fake-subject-001",
+     "authMethod": "consumer",
+     "createdAt": 1793677896308,
+     "updatedAt": 1795773564349,
+     "usage": {
+      "provider": "antigravity",
+      "session": {
+       "usedPercent": 7,
+       "windowMinutes": 300,
+       "resetsAt": 1795779723000,
+       "resetDescription": null
+      },
+      "weekly": {
+       "usedPercent": 100,
+       "windowMinutes": 10080,
+       "resetsAt": 1796165823000,
+       "resetDescription": null
+      },
+      "buckets": [
+       {
+        "name": "redacted",
+        "group": "Gemini Models",
+        "windowName": "Weekly Limit Remaining",
+        "usedPercent": 2,
+        "windowMinutes": 10080,
+        "resetsAt": 1796366523000,
+        "resetDescription": null
+       },
+       {
+        "name": "redacted",
+        "group": "Gemini Models",
+        "windowName": "Five Hour Limit Remaining",
+        "usedPercent": 7,
+        "windowMinutes": 300,
+        "resetsAt": 1795779723000,
+        "resetDescription": null
+       },
+       {
+        "name": "redacted",
+        "group": "Claude and GPT models",
+        "windowName": "Weekly Limit Remaining",
+        "usedPercent": 100,
+        "windowMinutes": 10080,
+        "resetsAt": 1796165823000,
+        "resetDescription": null
+       }
+      ],
+      "updatedAt": 1795773968414,
+      "error": null,
+      "status": "ok",
+      "usageMetadata": {
+       "source": "cli",
+       "attemptedSources": [
+        "cli"
+       ],
+       "lastSuccessfulSource": "cli",
+       "credentialSource": "antigravity-cli",
+       "authProvenance": "host"
+      }
+     }
+    }
+   ],
+   "activeAccountId": "acct-8",
+   "selectedAccountId": "acct-8",
+   "currentAccount": {
+    "email": "user@example.com",
+    "subject": "fake-subject-001",
+    "authMethod": "consumer",
+    "identityKnown": true
+   }
+  }
+ },
+ "_meta": {
+  "runtimeId": "acct-9"
+ }
+}

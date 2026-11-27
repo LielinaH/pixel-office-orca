@@ -296,6 +296,12 @@ components:
             Only meaningful when status is "waiting". True when the agent went
             idle waiting on the user (drives the "Waiting for input" label);
             absent/false means the agent finished its turn ("Done").
+        releaseSeat:
+          description: Release the desk when this session is no longer working.
+          type: boolean
+        silent:
+          description: Idle snapshot; do not show a completed-turn bubble or play a sound.
+          type: boolean
 
     AgentActivityStatus:
       description: Activity state of an agent.
@@ -435,7 +441,7 @@ components:
           type: string
 
     AgentTeamInfo:
-      description: Agent Teams metadata (lead, teammate, tmux usage).
+      description: Agent identity, account badge and Teams metadata (lead, teammate, tmux usage).
       type: object
       additionalProperties: false
       required: [type, id]
@@ -454,6 +460,10 @@ components:
           type: integer
         teamUsesTmux:
           type: boolean
+        accountId:
+          type: string
+        accountLabel:
+          type: string
 
     AgentContextUsage:
       description: |

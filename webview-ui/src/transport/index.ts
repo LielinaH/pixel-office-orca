@@ -1,11 +1,24 @@
 import type { ServerMessage } from '../../../core/src/messages.js';
-import { isBrowserRuntime } from '../runtime.js';
+import { isBrowserRuntime, isOrcaRuntime } from '../runtime.js';
+import type { OrcaPanelBridge } from './orcaTransport.js';
+import { OrcaTransport } from './orcaTransport.js';
 import { PostMessageTransport } from './postMessageTransport.js';
 import { serverToken } from './serverToken.js';
 import type { MessageTransport } from './types.js';
 import { WebSocketTransport } from './webSocketTransport.js';
 
 function createTransport(): MessageTransport {
+  if (isOrcaRuntime) {
+    const rawStartup =
+      typeof document !== 'undefined'
+        ? document.getElementById('pixel-office-startup')?.textContent
+        : undefined;
+    const bridge =
+      typeof window !== 'undefined'
+        ? (window as unknown as { orca?: { plugin?: OrcaPanelBridge } }).orca?.plugin
+        : undefined;
+    return new OrcaTransport(JSON.parse(rawStartup ?? '[]') as ServerMessage[], bridge);
+  }
   if (!isBrowserRuntime) {
     return new PostMessageTransport();
   }

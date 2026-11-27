@@ -1,3 +1,7 @@
+> **This fork: Pixel Office for Orca.** The same office as an [Orca](https://github.com/stablyai/orca) plugin,
+> with a room per project, account badges and a usage limits board. See [office/plugin](office/plugin/README.md).
+> Everything below is the original Pixel Agents README.
+
 <h1 align="center">
   <a href="https://github.com/pixel-agents-hq/pixel-agents/discussions">
     <img src="webview-ui/public/banner.png" alt="Pixel Agents" width="728">

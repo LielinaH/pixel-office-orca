@@ -164,15 +164,28 @@ function orientationToFacing(orientation: string): Direction {
   }
 }
 
+/** Structural furniture metadata needed to derive seats from chair furniture. */
+export interface SeatFurnitureMetadata {
+  footprintW: number;
+  footprintH: number;
+  backgroundTiles?: number;
+  category?: string;
+  isDesk?: boolean;
+  orientation?: string;
+}
+
 /** Generate seats from chair furniture.
  *  Facing priority: 1) chair orientation, 2) adjacent desk, 3) forward (DOWN). */
-export function layoutToSeats(furniture: PlacedFurniture[]): Map<string, Seat> {
+export function layoutToSeats(
+  furniture: readonly PlacedFurniture[],
+  lookup: (type: string) => SeatFurnitureMetadata | undefined = getCatalogEntry,
+): Map<string, Seat> {
   const seats = new Map<string, Seat>();
 
   // Build set of all desk tiles
   const deskTiles = new Set<string>();
   for (const item of furniture) {
-    const entry = getCatalogEntry(item.type);
+    const entry = lookup(item.type);
     if (!entry || !entry.isDesk) continue;
     for (let dr = 0; dr < entry.footprintH; dr++) {
       for (let dc = 0; dc < entry.footprintW; dc++) {
@@ -191,7 +204,7 @@ export function layoutToSeats(furniture: PlacedFurniture[]): Map<string, Seat> {
   // For each chair, every footprint tile becomes a seat.
   // Multi-tile chairs (e.g. 2-tile couches) produce multiple seats.
   for (const item of furniture) {
-    const entry = getCatalogEntry(item.type);
+    const entry = lookup(item.type);
     if (!entry || entry.category !== 'chairs') continue;
 
     let seatCount = 0;

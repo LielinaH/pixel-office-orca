@@ -19,6 +19,7 @@ import { usePageBackground } from '../hooks/usePageBackground.js';
 import { prefersReducedMotion } from '../hooks/usePresence.js';
 import { getCachedSprite } from '../office/sprites/spriteCache.js';
 import type { SpriteData } from '../office/types.js';
+import { startVisibleAnimation, startVisibleInterval } from '../visibility.js';
 import { type LoadingArt, loadLoadingArt } from './loadingSceneArt.js';
 import {
   type Drawable,
@@ -83,8 +84,10 @@ function LoadingText() {
   const [dots, setDots] = useState(LOADING_MAX_DOTS);
   useEffect(() => {
     if (prefersReducedMotion()) return;
-    const id = setInterval(() => setDots((n) => (n + 1) % (LOADING_MAX_DOTS + 1)), LOADING_DOTS_MS);
-    return () => clearInterval(id);
+    return startVisibleInterval(
+      () => setDots((n) => (n + 1) % (LOADING_MAX_DOTS + 1)),
+      LOADING_DOTS_MS,
+    );
   }, []);
   return (
     <span className="text-lg text-text-muted" role="status">
@@ -173,11 +176,9 @@ export function LoadingScene() {
       return;
     }
     const start = performance.now();
-    let frame = requestAnimationFrame(function tick(now) {
-      draw((now - start) / 1000);
-      frame = requestAnimationFrame(tick);
+    return startVisibleAnimation((now) => draw((now - start) / 1000), {
+      element: screenRef.current ?? undefined,
     });
-    return () => cancelAnimationFrame(frame);
   }, [art, cast, zoom]);
 
   return (

@@ -50,3 +50,4 @@ agent-orchestrator.yaml
 .ao/
 .serena/
 tasks/
+# The built Orca panel (office/plugin/panel/index.html) is committed so the plugin installs from Git.
