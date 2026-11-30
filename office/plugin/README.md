@@ -81,3 +81,6 @@ CLI builds are unchanged. That keeps upstream merges small.
 ## License
 
 MIT. See [LICENSE](LICENSE). Pixel Agents is copyright Pablo De Lucca.
+
+The pixel font is FS Pixel Sans Unicode by NZWStudios2024, under the SIL Open Font License 1.1. The panel
+ships it as WOFF2 and carries both license texts.

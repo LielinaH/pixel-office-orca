@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,6 +21,19 @@ const { decodePetPng } = await import(
 const { DEFAULT_CHARACTER_PROFILES } = await import(
   new URL('../../core/src/defaultCharacterProfiles.ts', import.meta.url)
 );
+
+// Upstream ships its pixel font as a 1 MB TTF. The panel inlines every font, so the Orca build uses
+// the WOFF2 copy in office/fonts instead: the same glyphs, 93% smaller. The hash catches an upstream
+// font change that would leave the copy stale.
+const WOFF2_COPIES = new Map([
+  [
+    'fonts/FSPixelSansUnicode-Regular.ttf',
+    {
+      file: 'office/fonts/FSPixelSansUnicode-Regular.woff2',
+      sourceSha256: '3b4e53ff037fc509b24688029948b55111a5e6089f56d669f356864b4dccd819',
+    },
+  ],
+]);
 
 const STUB_PREFIX = '\0orca-strip:';
 
@@ -225,19 +239,37 @@ export async function buildPlugin(outputDir = path.join(root, 'office/plugin/pan
     let js = await readFile(path.join(temporary, 'panel.js'), 'utf8');
     let css = await readFile(path.join(temporary, 'webview-ui.css'), 'utf8');
     // Public fonts use an absolute CSS path upstream; resolve them at build time.
-    for (const match of [...css.matchAll(/url\((['"]?)([^)'"\s]+)\1\)/g)]) {
+    for (const match of [
+      ...css.matchAll(/url\((['"]?)([^)'"\s]+)\1\)(\s*format\((['"]?)[\w-]+\4\))?/g),
+    ]) {
       const filename = match[2];
       if (filename.startsWith('data:')) continue;
       if (/^[a-z]+:/i.test(filename)) throw new Error(`Non-local CSS asset: ${filename}`);
       const publicPath = filename.replace(/^(?:(?:\.\.?\/)|\/)+/, '');
       const data = await readFile(path.join(root, 'webview-ui/public', publicPath));
+      const copy = WOFF2_COPIES.get(publicPath);
+      if (copy) {
+        if (createHash('sha256').update(data).digest('hex') !== copy.sourceSha256) {
+          throw new Error(
+            `${publicPath} changed upstream; regenerate ${copy.file} (office/fonts/README.md)`,
+          );
+        }
+        const woff2 = (await readFile(path.join(root, copy.file))).toString('base64');
+        css = css.replace(match[0], `url("data:font/woff2;base64,${woff2}") format("woff2")`);
+        continue;
+      }
       const mime = filename.endsWith('.ttf') ? 'font/ttf' : 'application/octet-stream';
-      css = css.replace(match[0], `url("data:${mime};base64,${data.toString('base64')}")`);
+      css = css.replace(
+        match[0],
+        `url("data:${mime};base64,${data.toString('base64')}")${match[3] ?? ''}`,
+      );
     }
     js = js.replace(/<\/script/gi, '<\\/script');
     const snapshot = JSON.stringify(await startupMessages()).replace(/</g, '\\u003c');
-    const license = (await readFile(path.join(root, 'LICENSE'), 'utf8')).replace(/-->/g, '-- >');
-    const html = `<!doctype html>\n<!-- ${license} -->\n<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none';"><title>Pixel Office</title><style>${css}</style></head><body><div id="root"></div><script id="pixel-office-startup" type="application/json">${snapshot}</script><script>${js}</script></body></html>\n`;
+    const comment = async (file) =>
+      `<!-- ${(await readFile(path.join(root, file), 'utf8')).replace(/-->/g, '-- >')} -->`;
+    const licenses = `${await comment('LICENSE')}\n${await comment('office/fonts/OFL.txt')}`;
+    const html = `<!doctype html>\n${licenses}\n<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none';"><title>Pixel Office</title><style>${css}</style></head><body><div id="root"></div><script id="pixel-office-startup" type="application/json">${snapshot}</script><script>${js}</script></body></html>\n`;
     await mkdir(outputDir, { recursive: true });
     await writeFile(path.join(outputDir, 'index.html'), html);
     console.log(

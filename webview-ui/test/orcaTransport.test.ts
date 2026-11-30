@@ -99,9 +99,14 @@ test('built panel is one offline HTML file with embedded scripts, styles, sprite
   }
   assert.doesNotMatch(html, /<script\b[^>]*\bsrc\s*=/i);
   assert.doesNotMatch(html, /<link\b[^>]*\bhref\s*=/i);
-  assert.match(html, /data:font\/ttf;base64,/);
+  // The pixel font ships as WOFF2 ('wOF2' is 'd09GMg' in base64), never as the 1 MB TTF.
+  assert.match(html, /url\("data:font\/woff2;base64,d09GMg[^"]*"\) format\("woff2"\)/);
+  assert.doesNotMatch(html, /data:font\/ttf|format\(["']?truetype/);
+  assert.ok(Buffer.byteLength(html) < 2_000_000, `panel is ${Buffer.byteLength(html)} bytes`);
   assert.match(html, /data:image\/png;base64,/);
   assert.match(html, /Copyright \(c\) 2026 Pablo De Lucca/);
+  assert.match(html, /Copyright NZWStudios2024 2025/);
+  assert.match(html, /SIL OPEN FONT LICENSE Version 1\.1/);
   assert.match(html, /connect-src 'none'/);
   assert.doesNotMatch(html, /media-src/);
   assert.doesNotMatch(html, /process\.env\.NODE_ENV/);
