@@ -20,6 +20,14 @@ const accounts: AccountSnapshot = {
 const now = () => 2000;
 
 describe('recorded host data boundary', () => {
+  it('keeps chat agents, which have no terminal, keyed by their session id', () => {
+    const chat = { terminalId: null, sessionId: 'c4a47f64-8586-4317-bcb0-514b52d9610d', agent: 'claude', state: 'working' };
+    const result = localAgents(sample.workspaces[0], { agents: [chat] }, accounts, new Map(), now());
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({ agentKind: 'claude', state: 'working', host: 'local' });
+    expect(result[0].accountId).toBeUndefined();
+  });
+
   it('allowlists fields, caps labels and joins a terminal account', () => {
     const result = localAgents(
       sample.workspaces[0],

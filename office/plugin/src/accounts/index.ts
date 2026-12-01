@@ -126,7 +126,9 @@ export function parseAccounts(
     });
     // No saved account is active: Orca runs this kind on its System default login. Show that login
     // as the active account, so its agents get a badge and the board shows the limits they really use.
-    if (!('accounts' in section) || saved.some((account) => account.active)) return saved;
+    const hasProviderSection =
+      'accounts' in section || (agentKind === 'antigravity' && 'antigravityAccounts' in limits);
+    if (!hasProviderSection || saved.some((account) => account.active)) return saved;
     const id = `system-${agentKind}`;
     const nickname = Object.prototype.hasOwnProperty.call(nicknames, id)
       ? safeNickname(string(nicknames[id]))
