@@ -69,6 +69,7 @@ export function applyOrcaRoomMessage(
     ch.accountId = agent.accountId ?? `${agent.host}:${agent.agentKind}`;
     ch.accountLabel = agent.accountLabel ?? 'Unmapped account';
     ch.agentName = agent.title;
+    ch.directoryName = agent.projectName;
     // Finished agents rest in their project's room while it is open; once it folds shut they
     // wander the shared office instead of being boxed in.
     const room = plan.roomsByProjectId[agent.projectId];
