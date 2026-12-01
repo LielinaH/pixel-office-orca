@@ -130,12 +130,8 @@ export function createOfficeWorker(orca: OrcaWorkerApi, sources: AccountSources)
       'workspaces',
     );
     const local = await Promise.all(
-      workspaces
-        .filter((workspace) => {
-          const count = record(workspace.status).terminalCount ?? workspace.terminalCount;
-          return count !== 0;
-        })
-        .map(async (workspace) => {
+      // No terminalCount filter: chat-only workspaces report 0 terminals but still hold agents.
+      workspaces.map(async (workspace) => {
           const workspaceId = sourceId(workspace.id) ?? sourceId(workspace.workspaceId);
           if (!workspaceId) return [];
           return localAgents(
