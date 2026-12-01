@@ -211,6 +211,7 @@ export interface AgentTeamInfo {
   teamUsesTmux?: boolean;
   accountId?: string;
   accountLabel?: string;
+  agentKind?: string;
 }
 
 export interface AgentContextUsage {
