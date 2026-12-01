@@ -283,6 +283,7 @@ export interface Character extends Blinker {
   /** Scrubbed provider account badge. */
   accountId?: string;
   accountLabel?: string;
+  agentKind?: string;
   /** A finished provider session has surrendered its desk. */
   deskReleased?: boolean;
   /** Finished Orca characters only wander on this project’s floor. */

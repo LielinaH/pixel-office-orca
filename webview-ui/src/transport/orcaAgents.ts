@@ -68,7 +68,9 @@ export function applyOrcaRoomMessage(
     const ch = office.characters.get(id)!;
     ch.accountId = agent.accountId ?? `${agent.host}:${agent.agentKind}`;
     ch.accountLabel = agent.accountLabel ?? 'Unmapped account';
+    ch.agentKind = agent.agentKind;
     ch.agentName = agent.title;
+    ch.directoryName = agent.projectName;
     // Finished agents rest in their project's room while it is open; once it folds shut they
     // wander the shared office instead of being boxed in.
     const room = plan.roomsByProjectId[agent.projectId];
@@ -182,6 +184,7 @@ export class OrcaAgentMessages {
         agentName: agent.title,
         accountId: agent.accountId ?? `${agent.host}:${agent.agentKind}`,
         accountLabel: agent.accountLabel ?? 'Unmapped account',
+        agentKind: agent.agentKind,
       });
       messages.push({ type: 'agentToolsClear', id });
       messages.push({ type: 'agentToolPermissionClear', id });

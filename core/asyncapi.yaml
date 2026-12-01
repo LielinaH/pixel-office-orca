@@ -464,6 +464,8 @@ components:
           type: string
         accountLabel:
           type: string
+        agentKind:
+          type: string
 
     AgentContextUsage:
       description: |

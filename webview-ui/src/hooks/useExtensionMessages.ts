@@ -908,6 +908,7 @@ export function useExtensionMessages(
         if (character) {
           character.accountId = msg.accountId as string | undefined;
           character.accountLabel = msg.accountLabel as string | undefined;
+          character.agentKind = msg.agentKind as string | undefined;
         }
       } else if (msg.type === 'agentContextUsage') {
         const id = msg.id as number;

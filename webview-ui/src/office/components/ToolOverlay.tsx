@@ -30,6 +30,97 @@ import { BUBBLE_PERMISSION_SPRITE, BUBBLE_WAITING_SPRITE } from '../sprites/spri
 import type { ToolActivity } from '../types.js';
 import { CharacterState } from '../types.js';
 
+function resolveAgentKind(agentKind?: string, accountId?: string): string | undefined {
+  const raw = agentKind?.toLowerCase();
+  if (raw) return raw === 'agy' ? 'antigravity' : raw;
+  const id = accountId?.toLowerCase() ?? '';
+  if (id.includes('claude')) return 'claude';
+  if (id.includes('antigravity') || id.includes('agy')) return 'antigravity';
+  if (id.includes('codex')) return 'codex';
+  if (id.includes('copilot')) return 'copilot';
+  if (id.includes('opencode')) return 'opencode';
+  return undefined;
+}
+
+function PixelAgentLogo({ kind }: { kind?: string }) {
+  if (!kind) return null;
+  const props = {
+    width: 14,
+    height: 14,
+    viewBox: '0 0 12 12',
+    shapeRendering: 'crispEdges' as const,
+    className: 'shrink-0',
+    'aria-hidden': true as const,
+  };
+  if (kind === 'claude') {
+    return (
+      <svg {...props}>
+        <rect x="5" y="1" width="2" height="10" fill="#D97757" />
+        <rect x="1" y="5" width="10" height="2" fill="#D97757" />
+        <rect x="2" y="2" width="2" height="2" fill="#D97757" />
+        <rect x="8" y="2" width="2" height="2" fill="#D97757" />
+        <rect x="2" y="8" width="2" height="2" fill="#D97757" />
+        <rect x="8" y="8" width="2" height="2" fill="#D97757" />
+        <rect x="4" y="4" width="4" height="4" fill="#E89173" />
+        <rect x="5" y="5" width="2" height="2" fill="#F8C8B8" />
+      </svg>
+    );
+  }
+  if (kind === 'antigravity' || kind === 'gemini') {
+    return (
+      <svg {...props}>
+        <rect x="5" y="0" width="2" height="12" fill="#60A5FA" />
+        <rect x="0" y="5" width="12" height="2" fill="#60A5FA" />
+        <rect x="4" y="3" width="4" height="6" fill="#818CF8" />
+        <rect x="3" y="4" width="6" height="4" fill="#818CF8" />
+        <rect x="5" y="4" width="2" height="4" fill="#C4B5FD" />
+        <rect x="4" y="5" width="4" height="2" fill="#C4B5FD" />
+        <rect x="5" y="5" width="2" height="2" fill="#FFFFFF" />
+      </svg>
+    );
+  }
+  if (kind === 'codex') {
+    return (
+      <svg {...props}>
+        <rect x="3" y="1" width="6" height="2" fill="#10B981" />
+        <rect x="3" y="9" width="6" height="2" fill="#10B981" />
+        <rect x="1" y="3" width="2" height="6" fill="#10B981" />
+        <rect x="9" y="3" width="2" height="6" fill="#10B981" />
+        <rect x="4" y="3" width="4" height="1" fill="#6EE7B7" />
+        <rect x="4" y="8" width="4" height="1" fill="#6EE7B7" />
+        <rect x="5" y="5" width="2" height="2" fill="#A7F3D0" />
+      </svg>
+    );
+  }
+  if (kind === 'copilot') {
+    return (
+      <svg {...props}>
+        <rect x="2" y="2" width="8" height="2" fill="#38BDF8" />
+        <rect x="1" y="4" width="10" height="5" fill="#38BDF8" />
+        <rect x="2" y="5" width="3" height="3" fill="#0F172A" />
+        <rect x="7" y="5" width="3" height="3" fill="#0F172A" />
+        <rect x="3" y="6" width="1" height="2" fill="#E0F2FE" />
+        <rect x="8" y="6" width="1" height="2" fill="#E0F2FE" />
+        <rect x="3" y="9" width="6" height="1" fill="#0284C7" />
+      </svg>
+    );
+  }
+  if (kind === 'opencode' || kind === 'opencode2') {
+    return (
+      <svg {...props}>
+        <rect x="1" y="2" width="10" height="8" fill="#1E293B" />
+        <rect x="2" y="4" width="1" height="1" fill="#A3E635" />
+        <rect x="3" y="5" width="1" height="1" fill="#A3E635" />
+        <rect x="4" y="6" width="1" height="1" fill="#A3E635" />
+        <rect x="3" y="7" width="1" height="1" fill="#A3E635" />
+        <rect x="2" y="8" width="1" height="1" fill="#A3E635" />
+        <rect x="6" y="8" width="4" height="1" fill="#A3E635" />
+      </svg>
+    );
+  }
+  return null;
+}
+
 // Both turn-end states show the green checkmark bubble. A finished turn (Stop)
 // shows ONLY the checkmark (the label falls through to its normal idle text);
 // going idle waiting on the user (Notification(idle_prompt)) additionally
@@ -310,7 +401,13 @@ export function ToolOverlay({
         }
 
         // Team info
-        const teamRoleLabel = ch.isTeamLead ? 'LEAD' : ch.agentName || null;
+        const teamRoleLabel = ch.isTeamLead
+          ? 'LEAD'
+          : ch.agentName && ch.agentName !== ch.accountLabel
+            ? ch.agentName
+            : null;
+        const logoKind = resolveAgentKind(ch.agentKind, ch.accountId);
+        const logoNode = PixelAgentLogo({ kind: logoKind });
 
         // Context gauge. Every agent gets one — lead, teammate, adopted,
         // headless — as soon as the server reports its context (a cleared
@@ -338,31 +435,29 @@ export function ToolOverlay({
               data-testid="agent-overlay"
               data-agent-id={id}
             >
-              <div className="flex items-center border-border px-8 pt-2 pb-4 gap-5 pixel-panel whitespace-nowrap max-w-2xs">
-                {dotColor && (
-                  <span
-                    className={`w-6 h-6 rounded-full shrink-0 ${isActive && !hasPermission && !hasWaiting ? 'pixel-pulse' : ''}`}
-                    style={{ background: dotColor }}
-                  />
-                )}
-                <div className="flex flex-col gap-0 overflow-hidden">
+              <div className="flex items-center border-border px-8 py-4 gap-5 pixel-panel whitespace-nowrap max-w-2xs">
+                <div className="flex flex-col gap-1 overflow-hidden">
                   {ch.accountLabel && (
                     <span
-                      className="text-2xs flex items-center gap-5"
+                      className="text-2xs flex items-center gap-5 leading-none"
                       data-testid="agent-account-badge"
                     >
-                      <span
-                        className="w-6 h-6 rounded-full shrink-0"
-                        style={{
-                          background: accountBadgeColor(ch.accountId ?? ch.accountLabel),
-                        }}
-                      />
-                      {ch.accountLabel}
+                      <span className="w-[14px] h-[14px] flex items-center justify-center shrink-0">
+                        {logoNode ?? (
+                          <span
+                            className="w-6 h-6 rounded-full shrink-0"
+                            style={{
+                              background: accountBadgeColor(ch.accountId ?? ch.accountLabel),
+                            }}
+                          />
+                        )}
+                      </span>
+                      <span className="overflow-hidden text-ellipsis">{ch.accountLabel}</span>
                     </span>
                   )}
                   {teamRoleLabel && (
                     <span
-                      className="overflow-hidden text-ellipsis block leading-none"
+                      className={`overflow-hidden text-ellipsis block leading-none ${ch.accountLabel ? 'pl-[19px]' : ''}`}
                       style={{
                         fontSize: '18px',
                         color: ch.isTeamLead ? TEAM_LEAD_COLOR : TEAM_ROLE_COLOR,
@@ -373,16 +468,28 @@ export function ToolOverlay({
                     </span>
                   )}
                   <span
-                    className="overflow-hidden text-ellipsis block leading-none"
+                    className="flex items-center gap-5 leading-none overflow-hidden"
                     style={{
                       fontSize: isSub ? '20px' : '22px',
                       fontStyle: isSub ? 'italic' : undefined,
                     }}
                   >
-                    {activityText}
+                    {(dotColor || ch.accountLabel) && (
+                      <span className="w-[14px] h-[14px] flex items-center justify-center shrink-0">
+                        {dotColor && (
+                          <span
+                            className={`w-6 h-6 rounded-full shrink-0 ${isActive && !hasPermission && !hasWaiting ? 'pixel-pulse' : ''}`}
+                            style={{ background: dotColor }}
+                          />
+                        )}
+                      </span>
+                    )}
+                    <span className="overflow-hidden text-ellipsis">{activityText}</span>
                   </span>
                   {ch.directoryName && (
-                    <span className="text-2xs leading-none overflow-hidden text-ellipsis block">
+                    <span
+                      className={`text-2xs leading-none overflow-hidden text-ellipsis block opacity-70 ${dotColor || ch.accountLabel ? 'pl-[19px]' : ''}`}
+                    >
                       {ch.directoryName}
                     </span>
                   )}
