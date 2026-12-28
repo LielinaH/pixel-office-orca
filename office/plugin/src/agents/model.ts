@@ -70,13 +70,21 @@ export function localAgents(
   const projectName = label(project.name ?? workspace.projectName ?? workspace.project, 'Project');
   return rows(payload, 'agents').flatMap((raw) => {
     const terminalId = sourceId(raw.terminalId);
-    if (!terminalId) return [];
+    // Chat agents have no terminal; the host puts their session id in sessionId.
+    const handle = terminalId ?? sourceId(raw.sessionId);
+    if (!handle) return [];
     const kind = label(raw.agent, 'agent').toLowerCase();
-    const id = `local:${publicId(workspaceId)}:${publicId(terminalId)}`;
+    const id = `local:${publicId(workspaceId)}:${publicId(handle)}`;
     const state = ['working', 'waiting', 'blocked', 'done', 'idle'].includes(String(raw.state))
       ? (raw.state as AgentState)
       : 'idle';
-    const accountId = identifier(accounts.terminalAccounts[terminalId]);
+    const normalizedKind = kind === 'agy' ? 'antigravity' : kind;
+    const fallbackAccount = accounts.accounts.find(
+      (account) => account.agentKind === normalizedKind && account.active,
+    );
+    const accountId =
+      (terminalId ? identifier(accounts.terminalAccounts[terminalId]) : undefined) ??
+      fallbackAccount?.id;
     const account = accounts.accounts.find((account) => account.id === accountId);
     const accountLabel = accountId ? label(account?.label, 'Account') : undefined;
     return [
